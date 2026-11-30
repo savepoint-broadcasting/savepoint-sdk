@@ -1,0 +1,10 @@
+{
+  "package": {
+    "name": "Visuales de ejemplo"
+  },
+  "element": {
+    "reactive": {
+      "name": "Visualizador reactivo"
+    }
+  }
+}

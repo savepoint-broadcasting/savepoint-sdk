@@ -1,0 +1,77 @@
+{
+  "sdk": "^0.1.0",
+  "id": "com.example.presets",
+  "version": "1.0.0",
+  "publisher": "com.example",
+  "icon": "icon.png",
+  "engines": [],
+  "rights": {
+    "notices": [
+      { "component": "Noise texture", "licence": "CC0-1.0", "holder": "Example Vendor", "file": "notices/noise.txt", "appliesTo": ["presets/textures/*.png"] }
+    ],
+    "terms": {
+      "id": "example-vendor-terms",
+      "version": "2",
+      "files": { "en": "terms/en.md" },
+      "commercialUse": "allowed",
+      "attribution": { "required": true, "text": "Presets by Example Vendor" },
+      "acceptAtInstall": false
+    },
+    "entitlement": { "source": "savepoint" }
+  },
+  "elements": [
+    {
+      "id": "com.example.presets.night-drive",
+      "kind": "preset-pack",
+      "tags": ["ambient"],
+      "surfaces": [],
+      "installs": "preset-library",
+      "runtime": { "tier": 1, "format": "butterchurn-eel" },
+      "presetFormat": "butterchurn-eel",
+      "requires": { "graphics": "webgl2", "gpu": "preferred", "platforms": ["any"], "desktopApp": false },
+      "provenance": {
+        "takedownContact": "https://example.com/takedown",
+        "textures": ["presets/textures/noise.png"],
+        "packaging": { "component": "Night Drive pack", "licence": "CC-BY-4.0", "holder": "Example Vendor" }
+      },
+      "presets": [
+        {
+          "id": "slow-tide",
+          "file": "presets/slow-tide.json",
+          "title": "Slow Tide",
+          "authors": ["Example Vendor"],
+          "source": "https://example.com/presets",
+          "licenceStatus": "licensed",
+          "licence": "CC-BY-4.0",
+          "commercialUse": true,
+          "attribution": "Slow Tide by Example Vendor",
+          "originalSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "convertedBy": "Example Vendor",
+          "conversion": { "converter": "example-converter", "version": "1.0.0", "warnings": [], "failures": [] },
+          "redistributable": true
+        },
+        {
+          "id": "grid-pulse",
+          "file": "presets/grid-pulse.json",
+          "title": "Grid Pulse",
+          "authors": ["Example Vendor"],
+          "source": "https://example.com/presets",
+          "licenceStatus": "licensed",
+          "licence": "CC-BY-4.0",
+          "redistributable": true
+        },
+        {
+          "id": "ember-drift",
+          "file": "presets/ember-drift.json",
+          "title": "Ember Drift",
+          "authors": ["Example Vendor", "A Collaborator"],
+          "source": "https://example.com/presets",
+          "licenceStatus": "partner-granted",
+          "grantRef": "Written grant on file with the vendor, 2026",
+          "takedownContact": "https://example.com/takedown/ember-drift",
+          "redistributable": true
+        }
+      ]
+    }
+  ]
+}

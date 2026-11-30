@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:savepoint:elements:contract-0:strings",
+  "title": "Element package strings file, contract 0.1",
+  "description": "strings/<locale>.json: every user-facing text of a package for one locale, nested so a key such as element.reactive.params.preset.label resolves in an i18next namespace. English (en.json) is required and must hold every key the manifest needs; other locales may hold any subset of the English keys and fall back to English. Plain text only: the validator refuses markup and interpolation.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/shortText" },
+        "description": { "$ref": "#/$defs/longText" },
+        "fulfilment": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": { "$ref": "#/$defs/shortText" },
+            "instructions": { "$ref": "#/$defs/longText" }
+          }
+        }
+      }
+    },
+    "element": {
+      "description": "Keyed by each element's local segment, the part of its id after the package id.",
+      "type": "object",
+      "maxProperties": 32,
+      "propertyNames": { "$ref": "#/$defs/localName" },
+      "additionalProperties": { "$ref": "#/$defs/elementStrings" }
+    }
+  },
+  "$defs": {
+    "shortText": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "longText": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "localName": {
+      "type": "string",
+      "maxLength": 63,
+      "pattern": "^[a-z][a-z0-9-]{0,62}$"
+    },
+    "id": {
+      "type": "string",
+      "maxLength": 48,
+      "pattern": "^[a-z][a-z0-9_]{0,47}$"
+    },
+    "optionValue": {
+      "type": "string",
+      "maxLength": 48,
+      "pattern": "^[a-z0-9][a-z0-9_]{0,47}$"
+    },
+    "elementStrings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/shortText" },
+        "description": { "$ref": "#/$defs/longText" },
+        "params": {
+          "description": "Keyed by parameter id. An action takes its label from actions.<id> instead.",
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": { "$ref": "#/$defs/paramStrings" }
+        },
+        "groups": {
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": { "$ref": "#/$defs/shortText" }
+        },
+        "actions": {
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": { "$ref": "#/$defs/shortText" }
+        },
+        "presets": {
+          "description": "Names of the element's factory settings presets, keyed by preset id.",
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": { "$ref": "#/$defs/shortText" }
+        }
+      }
+    },
+    "paramStrings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": { "$ref": "#/$defs/shortText" },
+        "help": { "$ref": "#/$defs/longText" },
+        "deprecated": { "$ref": "#/$defs/longText" },
+        "options": {
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": { "$ref": "#/$defs/optionValue" },
+          "additionalProperties": { "$ref": "#/$defs/shortText" }
+        }
+      }
+    }
+  }
+}

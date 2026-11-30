@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:savepoint:elements:contract-0:parameters",
+  "title": "Element settings declaration, contract 0.1",
+  "description": "The settings block of a placeable element: an ordered list of parameters the host draws with its own controls. Data only: no expressions, regular expressions, URLs or code. Labels and help live in the strings files, keyed by parameter id. Contract 0.1 carries the types the first host control kit draws; media, font and point2d arrive with their host sources in a later 0.x contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["settingsVersion", "groups", "parameters"],
+  "properties": {
+    "settingsVersion": {
+      "description": "Rises when a saved value's meaning changes, never for a new parameter with a default.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000
+    },
+    "groups": {
+      "type": "array",
+      "maxItems": 16,
+      "items": { "$ref": "#/$defs/group" }
+    },
+    "parameters": {
+      "type": "array",
+      "maxItems": 64,
+      "items": { "$ref": "#/$defs/parameter" }
+    },
+    "migrations": {
+      "description": "Data-only steps from one settings version to the next, applied by the host on load.",
+      "type": "array",
+      "maxItems": 64,
+      "items": { "$ref": "#/$defs/migration" }
+    },
+    "factoryPresets": {
+      "type": "array",
+      "maxItems": 64,
+      "items": { "$ref": "#/$defs/factoryPreset" }
+    }
+  },
+  "$defs": {
+    "id": {
+      "description": "A stable id: a lower-case letter, then lower-case letters, digits or underscores, 48 characters at most.",
+      "type": "string",
+      "maxLength": 48,
+      "pattern": "^[a-z][a-z0-9_]{0,47}$"
+    },
+    "optionValue": {
+      "description": "An enum value: lower-case letters, digits or underscores, 48 characters at most.",
+      "type": "string",
+      "maxLength": 48,
+      "pattern": "^[a-z0-9][a-z0-9_]{0,47}$"
+    },
+    "anyValue": {
+      "description": "Any JSON value; the validator checks it against the parameter it belongs to."
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "collapsed": { "type": "boolean" }
+      }
+    },
+    "parameter": {
+      "description": "One parameter. Which fields apply depends on type; the validator refuses a field the type does not take.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "enum": ["bool", "int", "float", "enum", "string", "color", "asset", "action"] },
+        "hint": { "enum": ["checkbox", "switch", "slider", "number", "select", "stepper", "segmented", "browser", "button"] },
+        "default": { "$ref": "#/$defs/anyValue" },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "step": { "type": "number", "exclusiveMinimum": 0 },
+        "values": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 64,
+          "items": { "$ref": "#/$defs/optionValue" }
+        },
+        "source": {
+          "description": "The host source an asset parameter draws from. Contract 0.1 has one: presets.",
+          "enum": ["presets"]
+        },
+        "maxLength": { "type": "integer", "minimum": 1, "maximum": 2000 },
+        "multiline": { "type": "boolean" },
+        "alpha": { "type": "boolean" },
+        "nullable": { "type": "boolean" },
+        "multiple": { "type": "boolean" },
+        "unit": { "enum": ["%", "s", "ms", "px", "deg", "dB", "x"] },
+        "group": { "$ref": "#/$defs/id" },
+        "visibleWhen": { "$ref": "#/$defs/condition" },
+        "enabledWhen": { "$ref": "#/$defs/condition" },
+        "flags": {
+          "description": "identity is reserved and refused by contract 0.1.",
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 5,
+          "items": { "enum": ["automatable", "hidden", "advanced", "noPreview", "identity"] }
+        },
+        "deprecated": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "replacedBy": { "$ref": "#/$defs/id" } }
+        },
+        "defaultKeys": {
+          "description": "Default key chords for an engine action. The studio owns the key map and the DJ rebinds.",
+          "type": "array",
+          "maxItems": 4,
+          "items": { "$ref": "#/$defs/keyChord" }
+        },
+        "effect": { "$ref": "#/$defs/actionEffect" }
+      }
+    },
+    "condition": {
+      "description": "Either a test (param plus one of eq, neq, in, notIn, truthy, falsy) or one combinator (all, any, not).",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "param": { "$ref": "#/$defs/id" },
+        "eq": { "$ref": "#/$defs/anyValue" },
+        "neq": { "$ref": "#/$defs/anyValue" },
+        "in": { "type": "array", "minItems": 1, "maxItems": 64 },
+        "notIn": { "type": "array", "minItems": 1, "maxItems": 64 },
+        "truthy": { "const": true },
+        "falsy": { "const": true },
+        "all": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "$ref": "#/$defs/condition" } },
+        "any": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "$ref": "#/$defs/condition" } },
+        "not": { "$ref": "#/$defs/condition" }
+      }
+    },
+    "keyChord": {
+      "description": "A key by KeyboardEvent.code with an exact set of modifiers.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code"],
+      "properties": {
+        "code": { "type": "string", "maxLength": 24, "pattern": "^[A-Z][A-Za-z0-9]{1,23}$" },
+        "ctrl": { "type": "boolean" },
+        "shift": { "type": "boolean" },
+        "alt": { "type": "boolean" },
+        "meta": { "type": "boolean" }
+      }
+    },
+    "actionEffect": {
+      "description": "A host action: randomize listed color or number parameters, or reset listed parameters or one group to defaults.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["randomize", "reset"] },
+        "params": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 64,
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "group": { "$ref": "#/$defs/id" }
+      }
+    },
+    "migration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "steps"],
+      "properties": {
+        "from": { "type": "integer", "minimum": 1, "maximum": 99999 },
+        "to": { "type": "integer", "minimum": 2, "maximum": 100000 },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": { "$ref": "#/$defs/migrationStep" }
+        }
+      }
+    },
+    "migrationStep": {
+      "description": "Exactly one step from the fixed vocabulary.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+        "rename": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from", "to"],
+          "properties": { "from": { "$ref": "#/$defs/id" }, "to": { "$ref": "#/$defs/id" } }
+        },
+        "remove": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id"],
+          "properties": { "id": { "$ref": "#/$defs/id" } }
+        },
+        "mapValues": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "map"],
+          "properties": {
+            "id": { "$ref": "#/$defs/id" },
+            "map": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 64,
+              "propertyNames": { "$ref": "#/$defs/optionValue" },
+              "additionalProperties": { "$ref": "#/$defs/optionValue" }
+            }
+          }
+        },
+        "scale": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "factor"],
+          "properties": { "id": { "$ref": "#/$defs/id" }, "factor": { "type": "number" } }
+        },
+        "coerceBool": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id"],
+          "properties": { "id": { "$ref": "#/$defs/id" } }
+        },
+        "fill": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "value"],
+          "properties": { "id": { "$ref": "#/$defs/id" }, "value": { "$ref": "#/$defs/anyValue" } }
+        }
+      }
+    },
+    "factoryPreset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "values"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "values": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 64,
+          "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": { "$ref": "#/$defs/anyValue" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "package": {
+    "name": "Example presets",
+    "description": "A conformance fixture: three presets in the butterchurn-eel format, written for the SDK."
+  },
+  "element": {
+    "starter": {
+      "name": "Starter presets",
+      "description": "Three simple presets that react to the music."
+    }
+  }
+}

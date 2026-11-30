@@ -1,0 +1,37 @@
+{
+  "package": {
+    "name": "Example visuals",
+    "description": "A conformance fixture: one audio-reactive visualizer that plays butterchurn-eel presets in the studio.",
+    "fulfilment": {
+      "name": "Example licence code",
+      "instructions": "The vendor sends a licence code for this machine after the purchase."
+    }
+  },
+  "element": {
+    "reactive": {
+      "name": "Reactive visualizer",
+      "description": "Plays presets that follow the music, changing on a timer or on your keys.",
+      "params": {
+        "preset": { "label": "Preset", "help": "The preset to show first." },
+        "playlist": { "label": "Playlist" },
+        "order": { "label": "Order", "options": { "random": "Random", "in_order": "In order" } },
+        "advance": { "label": "Advance", "options": { "auto": "Automatic", "manual": "Manual" } },
+        "interval_seconds": { "label": "Seconds between changes" },
+        "interval_random_seconds": { "label": "Extra random seconds" },
+        "blend_seconds": { "label": "Blend time" },
+        "auto_blend_seconds": { "label": "Automatic blend time" },
+        "quality": { "label": "Quality", "options": { "low": "Low", "medium": "Medium", "high": "High" } }
+      },
+      "groups": { "presets": "Presets", "motion": "Motion" },
+      "actions": {
+        "cut_next": "Cut to the next preset",
+        "cut_back": "Cut back to the last preset",
+        "blend_next": "Blend to the next preset",
+        "blend_back": "Blend back to the last preset",
+        "hold": "Hold",
+        "reset_motion": "Reset motion"
+      },
+      "presets": { "slow": "Slow" }
+    }
+  }
+}

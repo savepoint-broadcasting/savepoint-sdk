@@ -1,0 +1,4 @@
+Conformance presets
+Copyright 2026 Gethsemane LLC
+
+Licensed under the Apache License, Version 2.0. See the LICENSE file at the root of the SDK repository.

@@ -1,0 +1,9 @@
+# Local working directories, never committed
+.data/
+.product/
+.snapshots/
+
+# Worktrees live inside the repository
+/.wt/
+
+node_modules/

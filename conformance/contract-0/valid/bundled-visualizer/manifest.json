@@ -1,0 +1,61 @@
+{
+  "sdk": "^0.1.0",
+  "id": "fm.savepoint.example-visuals",
+  "version": "0.1.0",
+  "publisher": "fm.savepoint",
+  "icon": "icon.png",
+  "engines": ["butterchurn@3"],
+  "rights": {
+    "notices": [],
+    "terms": {
+      "id": "example-terms",
+      "version": "1",
+      "files": { "en": "terms/en.md" },
+      "commercialUse": "with-entitlement",
+      "attribution": { "required": false },
+      "acceptAtInstall": true
+    },
+    "entitlement": { "source": "savepoint" },
+    "vendorFulfilment": { "kind": "licence-code", "buyerInputs": ["bios_serial"], "platforms": ["win32-x64"] }
+  },
+  "elements": [
+    {
+      "id": "fm.savepoint.example-visuals.reactive",
+      "kind": "visualizer",
+      "tags": ["audio-reactive", "savepoint:preset-host"],
+      "surfaces": ["studio-source"],
+      "runtime": { "tier": 1, "engine": "butterchurn@3", "format": "butterchurn-eel" },
+      "renders": ["butterchurn-eel"],
+      "state": "sequential",
+      "requires": { "graphics": "webgl2", "gpu": "preferred", "softwareGraphics": "slow", "platforms": ["any"], "desktopApp": false },
+      "inputs": { "audio": ["waveform"], "track": true },
+      "outputs": [],
+      "watermark": { "applies": true, "removedBy": "watermark_off", "mark": "elements/reactive/mark.png", "placement": "bottom-right" },
+      "layout": { "defaults": { "width": 100, "height": 100, "opacity": 100 } },
+      "settings": {
+        "settingsVersion": 1,
+        "groups": [{ "id": "presets" }, { "id": "motion", "collapsed": true }],
+        "parameters": [
+          { "id": "preset", "type": "asset", "source": "presets", "default": null, "nullable": true, "hint": "browser", "group": "presets" },
+          { "id": "playlist", "type": "asset", "source": "presets", "multiple": true, "default": [], "group": "presets" },
+          { "id": "order", "type": "enum", "values": ["random", "in_order"], "default": "random", "hint": "segmented", "group": "presets" },
+          { "id": "advance", "type": "enum", "values": ["auto", "manual"], "default": "auto", "hint": "segmented", "group": "presets" },
+          { "id": "interval_seconds", "type": "float", "min": 5, "max": 300, "step": 1, "unit": "s", "default": 16, "group": "presets",
+            "visibleWhen": { "param": "advance", "eq": "auto" } },
+          { "id": "interval_random_seconds", "type": "float", "min": 0, "max": 60, "step": 1, "unit": "s", "default": 10, "group": "presets",
+            "visibleWhen": { "param": "advance", "eq": "auto" } },
+          { "id": "blend_seconds", "type": "float", "min": 0, "max": 10, "step": 0.1, "unit": "s", "default": 1.7, "group": "motion", "flags": ["automatable"] },
+          { "id": "auto_blend_seconds", "type": "float", "min": 0, "max": 10, "step": 0.1, "unit": "s", "default": 2.7, "group": "motion" },
+          { "id": "quality", "type": "enum", "values": ["low", "medium", "high"], "default": "medium", "group": "motion", "flags": ["advanced"] },
+          { "id": "cut_next", "type": "action", "group": "presets", "defaultKeys": [{ "code": "KeyH", "ctrl": true }] },
+          { "id": "cut_back", "type": "action", "group": "presets", "defaultKeys": [{ "code": "Backspace", "ctrl": true }] },
+          { "id": "blend_next", "type": "action", "group": "presets", "defaultKeys": [{ "code": "Space", "ctrl": true }] },
+          { "id": "blend_back", "type": "action", "group": "presets", "defaultKeys": [{ "code": "Space", "ctrl": true, "shift": true }] },
+          { "id": "hold", "type": "action", "group": "presets" },
+          { "id": "reset_motion", "type": "action", "group": "motion", "effect": { "kind": "reset", "group": "motion" } }
+        ],
+        "factoryPresets": [{ "id": "slow", "values": { "order": "in_order", "interval_seconds": 120 } }]
+      }
+    }
+  ]
+}

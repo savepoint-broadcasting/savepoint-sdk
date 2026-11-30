@@ -1,0 +1,67 @@
+{
+  "sdk": "^0.1.0",
+  "id": "fm.savepoint.example-presets",
+  "version": "0.1.0",
+  "publisher": "fm.savepoint",
+  "icon": "icon.png",
+  "engines": [],
+  "rights": {
+    "notices": [
+      { "component": "Conformance presets", "licence": "Apache-2.0", "holder": "SavePoint", "file": "notices/presets.txt", "appliesTo": ["presets/**"] }
+    ],
+    "terms": {
+      "id": "example-terms",
+      "version": "1",
+      "files": { "en": "terms/en.md" },
+      "commercialUse": "with-entitlement",
+      "attribution": { "required": false },
+      "acceptAtInstall": true
+    },
+    "entitlement": { "source": "savepoint" }
+  },
+  "elements": [
+    {
+      "id": "fm.savepoint.example-presets.starter",
+      "kind": "preset-pack",
+      "surfaces": [],
+      "installs": "preset-library",
+      "runtime": { "tier": 1, "format": "butterchurn-eel" },
+      "presetFormat": "butterchurn-eel",
+      "requires": { "graphics": "webgl2", "platforms": ["any"], "desktopApp": false },
+      "provenance": { "takedownContact": "https://example.com/takedown", "textures": [] },
+      "presets": [
+        {
+          "id": "slow-tide",
+          "file": "presets/slow-tide.json",
+          "title": "Slow Tide",
+          "authors": ["SavePoint"],
+          "source": "SavePoint conformance fixtures",
+          "licenceStatus": "vendor-owned",
+          "commercialUse": true,
+          "thumbnail": "presets/slow-tide.png",
+          "redistributable": true
+        },
+        {
+          "id": "grid-pulse",
+          "file": "presets/grid-pulse.json",
+          "title": "Grid Pulse",
+          "authors": ["SavePoint"],
+          "source": "SavePoint conformance fixtures",
+          "licenceStatus": "vendor-owned",
+          "commercialUse": true,
+          "redistributable": true
+        },
+        {
+          "id": "ember-drift",
+          "file": "presets/ember-drift.json",
+          "title": "Ember Drift",
+          "authors": ["SavePoint"],
+          "source": "SavePoint conformance fixtures",
+          "licenceStatus": "vendor-owned",
+          "commercialUse": true,
+          "redistributable": true
+        }
+      ]
+    }
+  ]
+}

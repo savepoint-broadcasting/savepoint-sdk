@@ -1,0 +1,100 @@
+# SavePoint Elements SDK
+
+The schemas and the validator for SavePoint element packages: visualizers, preset packs and the other kinds a SavePoint
+station can install. Anyone may build and test a package against this SDK under the Apache License 2.0. Listing or
+selling a package in the SavePoint store needs an invitation and the vendor agreement.
+
+**Status: pre-release, contract 0.1.** The contract stays at major version 0 until the store opens, and a 0.x minor
+release may break packages written for the one before. The npm package name and the command-line tool's name are not
+chosen yet, so `package.json` is marked private.
+
+## What is here
+
+| Path | What it holds |
+|---|---|
+| `schema/contract-0/manifest.schema.json` | The manifest schema (JSON Schema draft 2020-12): package identity, rights, elements, presets |
+| `schema/contract-0/parameters.schema.json` | An element's settings declaration: parameters, groups, conditions, actions with default keys, migrations, factory presets |
+| `schema/contract-0/strings.schema.json` | A strings file, `strings/<locale>.json`, holding every text a host shows |
+| `packages/validate/` | The validator: plain ES modules with no dependency, and hand-written TypeScript declarations |
+| `conformance/contract-0/` | Valid fixture packages and invalid cases, each with the failure kinds it must produce |
+| `scripts/build-schema-module.mjs` | Writes `packages/validate/schemas.generated.js` from the JSON schema files |
+
+The JSON schema files are the source of truth. After editing one, run `npm run schemas`; a test fails while the
+generated module and the JSON files differ.
+
+## The validator
+
+```js
+import { validatePackage, validateManifest } from './packages/validate/index.js';
+
+const result = validatePackage(manifest, files, { bundled: false });
+// result.ok is true or false; result.failures lists { kind, path, message, file? }
+```
+
+`files` lists every entry under the package folder: `{ path, content }`, with the path relative to the package root
+in forward slashes and the content as text or bytes. Content is required, because each file's type is read from it.
+
+The validator is pure. It reads no file, opens no connection and logs nothing; the caller decides what to log and do
+with the failures. The same release runs in this SDK, in a host's vendored copy and in the store's intake, so a package
+that passes on a vendor's machine passes in review and at install.
+
+Each failure carries a `kind` from `ERROR_KINDS`. A kind keeps its meaning once published, and later contracts only
+add kinds. Messages are plain English and name the field and the fix.
+
+| Option | Meaning |
+|---|---|
+| `bundled` | The package ships inside the SavePoint client. In contract 0.1 only such a package may use the `fm.savepoint` namespace. |
+| `developerMode` | Pre-release package versions are accepted. |
+| `hostEngines` | The engines the calling host ships, as `name@major`. A package naming another engine is refused with the update message. |
+
+Other exports: `validateManifest` (the manifest alone), `validateStrings`, `validateDeclaration` (one settings block),
+`validatePresetFile` (one preset), `stringKeys` (the strings keys a manifest needs), the schemas, `CONTRACT_VERSION`
+and the contract limits.
+
+## What contract 0.1 checks
+
+Beyond the schemas, which refuse every field they do not define:
+
+- **Identity.** The `sdk` range accepts `^0.1.0`, `~0.1.0` or an exact `0.1.0`. A range asking for a newer contract
+  gets the update message. Package ids are reverse-DNS in lower case, the publisher is the first two segments, and each
+  element id is the package id plus one segment. Pre-release versions load in developer mode only.
+- **Format and runtime.** Contract 0.1 has one format, `butterchurn-eel`: Butterchurn 3 preset JSON whose equations
+  travel as EEL source, played by the host's `butterchurn@3` engine in WebAssembly only. It serves `visualizer` and
+  `preset-pack` elements, needs WebGL 2 and runs in the studio only. The `engines` list must name exactly the engines
+  the elements use. `transition` and `control` are reserved kinds.
+- **Surfaces and state.** A preset pack installs into the preset library and is never placed as a layer. A placed
+  element declares its settings and its watermark. On `track-components`, sequential state, waveform input and audio
+  output are refused.
+- **Rights.** Terms in English, attribution text when attribution is required, entitlement fields that match their
+  source, vendor fulfilment only on a store sale, and a licence record for every preset. A preset marked as not
+  redistributable is refused.
+- **Settings.** Parameter types `bool`, `int`, `float`, `enum`, `string`, `color`, `asset` and `action`, each with only
+  the fields its type takes; defaults inside their range and on their step; groups, conditions that name declared
+  parameters and never loop; default keys that avoid the chords the browser, the desktop app and the system keep;
+  data-only migrations one version at a time; and default settings under the studio's 16 KB layer limit. The `media`,
+  `font` and `point2d` types arrive with their host sources in a later 0.x contract.
+- **Files.** Every file in the package must be `manifest.json`, a strings file, or a file the manifest names; any other
+  file is refused. Paths are relative, use forward slashes, hold no `..` or hidden names and stay unique when case is
+  ignored the way Windows compares names. Scripts, markup, WebAssembly, executables and archives are refused wherever
+  they appear. Each file's content must match its extension, the icon is a 256 by 256 PNG, and file, package and image
+  sizes have fixed limits. A JSON file may not repeat a key within one object or nest deeper than 64 levels.
+- **Presets.** A preset file must be butterchurn-eel JSON: four shapes, four waves, numeric base values and EEL and
+  shader source. A preset carrying JavaScript equations, or asking for JavaScript, is refused.
+- **Strings.** `strings/en.json` is required and holds every key the manifest needs. Other locales (`es`, `de`, `pt`,
+  `fr`, `hi`, `he`, `ja`, `ko`) may hold any subset of the English keys and fall back to English. Markup and
+  interpolation are refused.
+
+## Tests
+
+```bash
+npm test                 # node --test, Node 22 or later
+npm run check            # the schema module drift check, then the tests
+```
+
+The conformance corpus in `conformance/contract-0/` is the shared yardstick: every valid fixture passes, and every
+invalid case fails with the kinds it lists.
+
+## Licence
+
+Apache License 2.0; see `LICENSE` and `NOTICE`. The licence grants no right to use the SavePoint name, logos or other
+marks.

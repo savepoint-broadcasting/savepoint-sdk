@@ -1,0 +1,12 @@
+{
+  "package": {
+    "name": "Night Drive presets",
+    "description": "A conformance fixture: a vendor preset pack with a texture, a notice and attribution."
+  },
+  "element": {
+    "night-drive": {
+      "name": "Night Drive",
+      "description": "Three slow presets for late shows."
+    }
+  }
+}

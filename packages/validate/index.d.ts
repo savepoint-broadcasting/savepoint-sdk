@@ -1,0 +1,119 @@
+/**
+ * TypeScript declarations for the element package validator, contract 0.1 (index.js).
+ */
+
+import type { FormatId, Locale, Manifest, SettingsDeclaration, StringsFile } from './types.js';
+
+export type * from './types.js';
+
+/** Every failure kind. A kind keeps its meaning once published; later contracts only add kinds. */
+export type ErrorKind =
+  | 'field-missing' | 'field-unknown' | 'field-type' | 'field-value' | 'field-form' | 'field-length' | 'field-range'
+  | 'field-count' | 'field-duplicate' | 'field-name' | 'field-not-allowed' | 'sdk-range-invalid'
+  | 'sdk-newer-contract' | 'sdk-older-contract' | 'version-prerelease' | 'namespace-reserved' | 'publisher-mismatch'
+  | 'element-id-prefix' | 'element-id-duplicate' | 'engine-unknown' | 'engine-newer' | 'engine-retired'
+  | 'engine-unavailable' | 'engines-mismatch' | 'kind-reserved' | 'kind-format-mismatch' | 'runtime-tier-mismatch'
+  | 'runtime-engine-mismatch' | 'renders-mismatch' | 'surface-not-allowed' | 'surfaces-empty' | 'installs-mismatch'
+  | 'state-not-allowed' | 'input-not-allowed' | 'output-not-allowed' | 'requires-mismatch' | 'first-party-only'
+  | 'watermark-incomplete' | 'settings-missing' | 'attribution-text-missing' | 'entitlement-fields'
+  | 'fulfilment-source' | 'path-wrong-folder' | 'preset-licence-fields' | 'preset-not-redistributable'
+  | 'preset-id-duplicate' | 'preset-file-duplicate' | 'text-markup' | 'param-id-duplicate' | 'group-id-duplicate'
+  | 'group-unknown' | 'group-missing' | 'group-empty' | 'param-default-invalid' | 'param-range-invalid'
+  | 'param-replaced-by-unknown' | 'flag-reserved' | 'condition-shape' | 'condition-param-unknown'
+  | 'condition-value-invalid' | 'condition-cycle' | 'condition-too-deep' | 'key-modifier-only' | 'key-altgr'
+  | 'key-reserved' | 'key-duplicate' | 'effect-invalid' | 'migration-chain' | 'migration-id-unknown'
+  | 'migration-step-invalid' | 'migration-value-invalid' | 'factory-preset-duplicate' | 'factory-preset-invalid'
+  | 'settings-too-large' | 'listing-invalid' | 'manifest-file-missing' | 'path-invalid' | 'path-case-collision'
+  | 'file-not-regular' | 'file-not-listed' | 'file-missing' | 'file-type-refused' | 'file-extension-not-allowed'
+  | 'file-content-missing' | 'file-content-mismatch' | 'file-size-mismatch' | 'file-too-large' | 'package-too-large'
+  | 'package-too-many-files' | 'json-invalid' | 'image-too-large' | 'icon-size' | 'notice-applies-unmatched'
+  | 'preset-javascript' | 'preset-format-invalid' | 'preset-too-large' | 'strings-english-missing'
+  | 'strings-locale-unknown' | 'strings-key-missing' | 'strings-key-unknown' | 'strings-markup' | 'strings-empty';
+
+/** One failure: a stable kind, the field path it concerns, a message for a person, and the file when there is one. */
+export interface Failure {
+  readonly kind: ErrorKind;
+  readonly path: string;
+  readonly message: string;
+  readonly file?: string;
+}
+
+export interface ValidationResult {
+  readonly ok: boolean;
+  readonly failures: ReadonlyArray<Failure>;
+}
+
+export interface ValidateOptions {
+  /** The package ships inside the SavePoint client; only such a package may use fm.savepoint in contract 0.1. */
+  bundled?: boolean;
+  /** Accept pre-release package versions. */
+  developerMode?: boolean;
+  /** The engines the calling host ships, as name@major. */
+  hostEngines?: string[];
+}
+
+/** One entry of a package's file listing, with its path relative to the package root. */
+export interface PackageFile {
+  path: string;
+  kind?: 'file' | 'directory' | 'symlink' | 'other';
+  size?: number;
+  /** The hard link count, when the caller knows it; more than 1 is refused. */
+  links?: number;
+  /** Required for every file: the type of each file is read from its content. */
+  content?: string | Uint8Array;
+}
+
+export interface FormatRule {
+  readonly tier: 0 | 1 | 2;
+  readonly engine: string;
+  readonly kinds: ReadonlyArray<string>;
+  readonly graphics: string;
+  readonly extension: string;
+  readonly trackComponents: boolean;
+}
+
+export declare const CONTRACT_VERSION: '0.1';
+export declare const CONTRACT_SEMVER: '0.1.0';
+export declare const ERROR_KINDS: ReadonlyArray<ErrorKind>;
+export declare const LOCALES: ReadonlyArray<Locale>;
+export declare const ENGINES: Readonly<Record<string, number>>;
+export declare const FORMATS: Readonly<Record<FormatId, FormatRule>>;
+export declare const LIMITS: Readonly<{
+  maxFiles: number;
+  maxFileBytes: number;
+  maxPackageBytes: number;
+  maxPresetBytes: number;
+  maxImagePixels: number;
+  maxPathLength: number;
+  maxSegmentLength: number;
+  iconSize: number;
+}>;
+
+export declare const MANIFEST_SCHEMA_ID: 'urn:savepoint:elements:contract-0:manifest';
+export declare const PARAMETERS_SCHEMA_ID: 'urn:savepoint:elements:contract-0:parameters';
+export declare const STRINGS_SCHEMA_ID: 'urn:savepoint:elements:contract-0:strings';
+export declare const MANIFEST_SCHEMA: Readonly<Record<string, unknown>>;
+export declare const PARAMETERS_SCHEMA: Readonly<Record<string, unknown>>;
+export declare const STRINGS_SCHEMA: Readonly<Record<string, unknown>>;
+
+/** Validate a manifest on its own: the schema, then every manifest rule. */
+export declare function validateManifest(manifest: unknown, options?: ValidateOptions): ValidationResult;
+
+/** Validate a whole package: the manifest, every listed file, the presets and the strings files. */
+export declare function validatePackage(manifest: unknown, files: ReadonlyArray<PackageFile>, options?: ValidateOptions): ValidationResult;
+
+/** Validate a package's strings files against its manifest. */
+export declare function validateStrings(
+  manifest: unknown,
+  stringsByLocale: Partial<Record<Locale, StringsFile | unknown>>,
+  options?: ValidateOptions,
+): ValidationResult;
+
+/** Validate one element's settings declaration on its own. */
+export declare function validateDeclaration(settings: SettingsDeclaration | unknown): ValidationResult;
+
+/** Validate one preset file in the butterchurn-eel format. */
+export declare function validatePresetFile(content: string | Uint8Array | Record<string, unknown>, name?: string): ValidationResult;
+
+/** Every strings key a valid manifest needs in English, and every key a strings file may hold. */
+export declare function stringKeys(manifest: Manifest): { required: string[]; allowed: string[] };

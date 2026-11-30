@@ -1,0 +1,198 @@
+/**
+ * @module contract
+ * The contract constants of SDK contract 0.1: the version, the closed lists and the limits.
+ *
+ * These are fixed in code on purpose. Vendors' tools, the store's intake and every host run the same validator
+ * release, so a limit that one party could tune would let a package pass in one place and fail in another. A value
+ * changes only with a new contract version. Contract 0.x lasts until the store opens, and a 0.x minor may break.
+ */
+
+/** The contract this validator implements, as MAJOR.MINOR. */
+export const CONTRACT_VERSION = '0.1';
+
+/** The same contract as a semver version, which the manifest's `sdk` range is tested against. */
+export const CONTRACT_SEMVER = '0.1.0';
+
+/** The publisher namespace reserved for packages SavePoint itself ships. */
+export const FIRST_PARTY_NAMESPACE = 'fm.savepoint';
+
+/** The locales a strings file or a terms file may use; English is required. */
+export const LOCALES = Object.freeze(['en', 'es', 'de', 'pt', 'fr', 'hi', 'he', 'ja', 'ko']);
+
+/** Kinds a contract 0.x manifest names but refuses: UI controls and transitions come later. */
+export const RESERVED_KINDS = Object.freeze(['transition', 'control']);
+
+/** Kinds whose elements install into a library rather than being placed as layers, with the library each uses. */
+export const LIBRARY_KINDS = Object.freeze({
+  'preset-pack': 'preset-library',
+  track: 'audio-library',
+  sound: 'audio-library',
+  media: 'media-library',
+});
+
+/**
+ * The formats contract 0.1 accepts, each with the tier of its content, the engine that plays it, the kinds that may
+ * use it, the graphics it needs, the extension of its data files and whether it may appear on `track-components`.
+ * `butterchurn-eel` is Butterchurn 3 preset JSON whose equations travel as EEL source, run by SavePoint's WASM-only
+ * engine copy; the JavaScript preset form is refused.
+ */
+export const FORMATS = Object.freeze({
+  'butterchurn-eel': Object.freeze({
+    tier: 1,
+    engine: 'butterchurn@3',
+    kinds: Object.freeze(['visualizer', 'preset-pack']),
+    graphics: 'webgl2',
+    extension: '.json',
+    trackComponents: false,
+  }),
+});
+
+/** Engine names this contract knows, with the one major each supports. */
+export const ENGINES = Object.freeze({ butterchurn: 3 });
+
+/** The host sources a parameter may draw options from in contract 0.1. */
+export const HOST_SOURCES = Object.freeze(['presets']);
+
+/** Hints each parameter type accepts; the first is the default look. */
+export const TYPE_HINTS = Object.freeze({
+  bool: Object.freeze(['checkbox', 'switch']),
+  int: Object.freeze(['slider', 'number']),
+  float: Object.freeze(['slider', 'number']),
+  enum: Object.freeze(['select', 'stepper', 'segmented']),
+  string: Object.freeze([]),
+  color: Object.freeze([]),
+  asset: Object.freeze(['select', 'browser']),
+  action: Object.freeze(['button']),
+});
+
+/** Fields every parameter type takes. */
+const COMMON_PARAMETER_FIELDS = ['id', 'type', 'hint', 'group', 'visibleWhen', 'enabledWhen', 'flags', 'deprecated'];
+
+/** The fields each parameter type takes; any other field is refused. */
+export const TYPE_FIELDS = Object.freeze({
+  bool: Object.freeze([...COMMON_PARAMETER_FIELDS, 'default']),
+  int: Object.freeze([...COMMON_PARAMETER_FIELDS, 'default', 'min', 'max', 'step', 'unit']),
+  float: Object.freeze([...COMMON_PARAMETER_FIELDS, 'default', 'min', 'max', 'step', 'unit']),
+  enum: Object.freeze([...COMMON_PARAMETER_FIELDS, 'default', 'values']),
+  string: Object.freeze([...COMMON_PARAMETER_FIELDS, 'default', 'maxLength', 'multiline']),
+  color: Object.freeze([...COMMON_PARAMETER_FIELDS, 'default', 'alpha']),
+  asset: Object.freeze([...COMMON_PARAMETER_FIELDS, 'default', 'source', 'nullable', 'multiple']),
+  action: Object.freeze([...COMMON_PARAMETER_FIELDS, 'defaultKeys', 'effect']),
+});
+
+/** Flags named by the contract but not yet usable. */
+export const RESERVED_FLAGS = Object.freeze(['identity']);
+
+/** The studio's limit on one saved layer's settings, which an element's defaults must fit under. */
+export const SETTINGS_RECORD_MAX_BYTES = 16 * 1024;
+
+/** The longest value a string parameter may hold, the studio's text limit. */
+export const STRING_VALUE_MAX_LENGTH = 2000;
+
+/** How deeply conditions may nest. */
+export const CONDITION_MAX_DEPTH = 4;
+
+/** Package file limits (EL-014 S10). */
+export const LIMITS = Object.freeze({
+  maxFiles: 4096,
+  maxFileBytes: 16 * 1024 * 1024,
+  maxPackageBytes: 256 * 1024 * 1024,
+  maxPresetBytes: 1024 * 1024,
+  maxImagePixels: 4096 * 4096,
+  maxPathLength: 255,
+  maxSegmentLength: 128,
+  iconSize: 256,
+});
+
+/** File roles: which part of the manifest names a file, and the extensions that role accepts. */
+export const ROLE_EXTENSIONS = Object.freeze({
+  manifest: Object.freeze(['.json']),
+  strings: Object.freeze(['.json']),
+  icon: Object.freeze(['.png']),
+  notice: Object.freeze(['.txt', '.md']),
+  terms: Object.freeze(['.md', '.txt']),
+  mark: Object.freeze(['.png']),
+  preset: Object.freeze(['.json']),
+  main: Object.freeze(['.json']),
+  thumbnail: Object.freeze(['.png', '.jpg', '.jpeg']),
+  texture: Object.freeze(['.png', '.jpg', '.jpeg']),
+});
+
+/** The folder each role's files must sit in. An empty string means the package root. */
+export const ROLE_FOLDERS = Object.freeze({
+  notice: 'notices/',
+  terms: 'terms/',
+  preset: 'presets/',
+  thumbnail: 'presets/',
+  texture: 'presets/',
+});
+
+/**
+ * Extensions refused in tiers 0 and 1 whatever names them: markup, scripts, WebAssembly, executables, libraries
+ * and nested archives (EL-014 S10; EL-000 D14 rules out vendor code).
+ */
+export const REFUSED_EXTENSIONS = Object.freeze([
+  '.html', '.htm', '.xhtml', '.svg', '.svgz', '.xml',
+  '.js', '.mjs', '.cjs', '.jsx', '.ts', '.mts', '.cts', '.tsx', '.wasm', '.node',
+  '.exe', '.dll', '.so', '.dylib', '.com', '.msi', '.bat', '.cmd', '.ps1', '.sh', '.bash', '.app', '.bin', '.scr',
+  '.py', '.pl', '.rb', '.php', '.lua', '.jar', '.asar',
+  '.zip', '.element', '.tar', '.gz', '.tgz', '.7z', '.rar', '.xz', '.bz2', '.zst',
+]);
+
+/** Windows device names, refused as a path segment with or without an extension. */
+export const WINDOWS_RESERVED_NAMES = Object.freeze([
+  'con', 'prn', 'aux', 'nul',
+  'com0', 'com1', 'com2', 'com3', 'com4', 'com5', 'com6', 'com7', 'com8', 'com9',
+  'lpt0', 'lpt1', 'lpt2', 'lpt3', 'lpt4', 'lpt5', 'lpt6', 'lpt7', 'lpt8', 'lpt9',
+]);
+
+/** Key codes that are modifiers on their own and cannot be a shortcut's key. */
+export const MODIFIER_CODES = Object.freeze([
+  'ControlLeft', 'ControlRight', 'ShiftLeft', 'ShiftRight', 'AltLeft', 'AltRight',
+  'MetaLeft', 'MetaRight', 'OSLeft', 'OSRight', 'CapsLock', 'Fn', 'FnLock', 'AltGraph',
+]);
+
+/**
+ * Default key chords an element may not declare, with the reason the studio shows. Matched on the exact modifier
+ * set. Any chord with Meta is refused as well (system and app command keys), and so is any chord with both Ctrl and
+ * Alt, which is AltGr on Windows.
+ */
+export const RESERVED_CHORDS = Object.freeze([
+  ...['KeyW', 'KeyT', 'KeyN'].flatMap((code) => [
+    { code, ctrl: true, why: 'the browser keeps it for tabs and windows' },
+    { code, ctrl: true, shift: true, why: 'the browser keeps it for tabs and windows' },
+  ]),
+  { code: 'Tab', ctrl: true, why: 'the browser keeps it for switching tabs' },
+  { code: 'Tab', ctrl: true, shift: true, why: 'the browser keeps it for switching tabs' },
+  { code: 'PageUp', ctrl: true, why: 'the browser keeps it for switching tabs' },
+  { code: 'PageDown', ctrl: true, why: 'the browser keeps it for switching tabs' },
+  { code: 'KeyP', ctrl: true, shift: true, why: 'Firefox keeps it for a private window' },
+  { code: 'KeyQ', ctrl: true, why: 'the desktop app keeps it for quitting' },
+  { code: 'KeyR', ctrl: true, why: 'the desktop app keeps it for reloading' },
+  { code: 'KeyR', ctrl: true, shift: true, why: 'the desktop app keeps it for reloading' },
+  { code: 'KeyI', ctrl: true, shift: true, why: 'the desktop app keeps it for developer tools' },
+  { code: 'KeyM', ctrl: true, why: 'the desktop app keeps it for minimizing' },
+  { code: 'Equal', ctrl: true, why: 'the desktop app keeps it for zoom' },
+  { code: 'Equal', ctrl: true, shift: true, why: 'the desktop app keeps it for zoom' },
+  { code: 'Minus', ctrl: true, why: 'the desktop app keeps it for zoom' },
+  { code: 'Digit0', ctrl: true, why: 'the desktop app keeps it for zoom' },
+  { code: 'F11', why: 'the desktop app and the browser keep it for full screen' },
+  { code: 'F12', why: 'the browser keeps it for developer tools' },
+  { code: 'F5', why: 'the browser keeps it for reloading' },
+  { code: 'Tab', alt: true, why: 'the system keeps it for switching windows' },
+  { code: 'F4', alt: true, why: 'the system keeps it for closing windows' },
+  { code: 'Escape', ctrl: true, shift: true, why: 'the system keeps it for the task manager' },
+  ...['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].map((code) => ({
+    code, ctrl: true, why: 'macOS keeps it for switching spaces',
+  })),
+  ...['Tab', 'Enter', 'Escape', 'Space', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].map((code) => ({
+    code, why: 'the page keeps it for focus and controls',
+  })),
+  { code: 'Tab', shift: true, why: 'the page keeps it for focus' },
+  { code: 'KeyZ', ctrl: true, why: 'it stays with undo' },
+  { code: 'KeyZ', ctrl: true, shift: true, why: 'it stays with redo' },
+  { code: 'KeyY', ctrl: true, why: 'it stays with redo' },
+].map((chord) => Object.freeze(chord)));
+
+/** The inputs a buyer may be asked for by a vendor fulfilment, in the store's snake_case. */
+export const BUYER_INPUTS = Object.freeze(['bios_serial']);

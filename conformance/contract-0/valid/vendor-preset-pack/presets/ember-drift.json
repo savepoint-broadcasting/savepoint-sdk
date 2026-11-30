@@ -1,0 +1,83 @@
+{
+  "version": 2,
+  "baseVals": {
+    "decay": 0.97,
+    "zoom": 0.99,
+    "warp": 0.4
+  },
+  "shapes": [
+    {
+      "baseVals": {
+        "enabled": 1,
+        "sides": 6,
+        "rad": 0.2,
+        "r": 1,
+        "g": 0.5,
+        "b": 0.2,
+        "a": 0.6
+      },
+      "init_eqs_eel": "",
+      "frame_eqs_eel": "ang = time*0.4;\nrad = 0.15 + 0.1*treb_att;"
+    },
+    {
+      "baseVals": {
+        "enabled": 0
+      },
+      "init_eqs_eel": "",
+      "frame_eqs_eel": ""
+    },
+    {
+      "baseVals": {
+        "enabled": 0
+      },
+      "init_eqs_eel": "",
+      "frame_eqs_eel": ""
+    },
+    {
+      "baseVals": {
+        "enabled": 0
+      },
+      "init_eqs_eel": "",
+      "frame_eqs_eel": ""
+    }
+  ],
+  "waves": [
+    {
+      "baseVals": {
+        "enabled": 0
+      },
+      "init_eqs_eel": "",
+      "frame_eqs_eel": "",
+      "point_eqs_eel": ""
+    },
+    {
+      "baseVals": {
+        "enabled": 0
+      },
+      "init_eqs_eel": "",
+      "frame_eqs_eel": "",
+      "point_eqs_eel": ""
+    },
+    {
+      "baseVals": {
+        "enabled": 0
+      },
+      "init_eqs_eel": "",
+      "frame_eqs_eel": "",
+      "point_eqs_eel": ""
+    },
+    {
+      "baseVals": {
+        "enabled": 0
+      },
+      "init_eqs_eel": "",
+      "frame_eqs_eel": "",
+      "point_eqs_eel": ""
+    }
+  ],
+  "init_eqs_eel": "q1 = 0;",
+  "frame_eqs_eel": "q1 = q1 + 0.01*treb;\nrot = 0.01*sin(q1);",
+  "pixel_eqs_eel": "",
+  "warp": "",
+  "comp": ""
+}
