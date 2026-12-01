@@ -51,6 +51,32 @@ Other exports: `validateManifest` (the manifest alone), `validateStrings`, `vali
 `validatePresetFile` (one preset), `stringKeys` (the strings keys a manifest needs), the schemas, `CONTRACT_VERSION`
 and the contract limits.
 
+## The settings functions
+
+A host runs these on an element's saved values, in the browser and on the server, so both agree value for value.
+Each takes a valid settings declaration and returns what it changed as findings, `{ param, reason, from, to }`, with
+`reason` one of `clamped`, `replaced`, `coerced` or `filled`.
+
+```js
+import { migrateSettings, resolveSettings, fieldStates, validateValues } from './packages/validate/index.js';
+
+const migrated = migrateSettings(settings, { settingsVersion: 1, config: saved }); // newer records come back as they are
+const { values, unknown } = resolveSettings(settings, migrated.config);            // defaults overlaid, each value made to fit
+const states = fieldStates(settings, values);                                       // { [id]: { visible, enabled } }
+const forSave = validateValues(settings, values);                                   // ok is false only when over 16 KB
+```
+
+- `migrateSettings` runs the declared steps (`rename`, `remove`, `mapValues`, `scale`, `coerceBool`, `fill`) from the
+  record's version up to the declaration's.
+- `resolveSettings` clamps numbers and puts them on their step, cuts text and lists to fit, turns a legacy 0 or 1 into
+  a bool, replaces any other misfit with its default, keeps unknown ids apart and leaves actions out.
+- `fieldStates` evaluates `visibleWhen` and `enabledWhen`. Visibility chains: a parameter whose condition names a
+  parameter hidden by its own condition is hidden too. A deprecated parameter shows only while its value differs from
+  its default.
+- `evaluateCondition` and `decimalsOf` are exported for hosts that draw readouts.
+
+`packages/validate/settings-vectors.json` holds shared cases; the SDK's tests run it, and so can a host's browser check.
+
 ## What contract 0.1 checks
 
 Beyond the schemas, which refuse every field they do not define:

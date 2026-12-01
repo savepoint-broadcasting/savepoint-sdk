@@ -9,6 +9,9 @@
  *
  * Unknown fields are refused, a package file the manifest does not name is refused, and a preset outside the
  * butterchurn-eel format is refused (EL-001 M16; EL-014 S10).
+ *
+ * It also carries the settings functions a host runs on saved values (settings.js, EL-003): migrate, resolve, the
+ * condition evaluator and the save-time check.
  */
 
 import { CONTRACT_SEMVER, CONTRACT_VERSION, ENGINES, FORMATS, LIMITS, LOCALES } from './contract.js';
@@ -22,6 +25,8 @@ import { checkPreset } from './rules-presets.js';
 import { checkStrings, expectedKeys, STRINGS_SCHEMA_ID } from './rules-strings.js';
 import { createSchemaChecker, findNonJson } from './schema-check.js';
 import { MANIFEST_SCHEMA, PARAMETERS_SCHEMA, STRINGS_SCHEMA } from './schemas.generated.js';
+
+export { decimalsOf, evaluateCondition, fieldStates, FINDING_REASONS, migrateSettings, resolveSettings, validateValues } from './settings.js';
 
 export { CONTRACT_SEMVER, CONTRACT_VERSION, ENGINES, ERROR_KINDS, FORMATS, LIMITS, LOCALES };
 export { MANIFEST_SCHEMA, PARAMETERS_SCHEMA, STRINGS_SCHEMA, STRINGS_SCHEMA_ID };

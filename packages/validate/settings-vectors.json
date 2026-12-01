@@ -1,0 +1,110 @@
+{
+  "about": "Shared cases for the settings functions (settings.js). The SDK's own tests and a host's browser check run the same file, so a host and the SDK agree value for value.",
+  "settings": {
+    "settingsVersion": 2,
+    "groups": [{ "id": "main" }, { "id": "more", "collapsed": true }],
+    "parameters": [
+      { "id": "on", "type": "bool", "default": false, "group": "main" },
+      { "id": "count", "type": "int", "min": 1, "max": 10, "default": 4, "group": "main" },
+      { "id": "blend", "type": "float", "min": 0, "max": 10, "step": 0.1, "unit": "s", "default": 1.7, "group": "main" },
+      { "id": "mode", "type": "enum", "values": ["a", "b"], "default": "a", "hint": "segmented", "group": "main" },
+      { "id": "label", "type": "string", "maxLength": 5, "default": "hi", "group": "main" },
+      { "id": "tint", "type": "color", "alpha": true, "default": "#112233ff", "group": "main" },
+      { "id": "preset", "type": "asset", "source": "presets", "nullable": true, "default": null, "group": "main" },
+      { "id": "list", "type": "asset", "source": "presets", "multiple": true, "default": [], "group": "main" },
+      { "id": "advance", "type": "enum", "values": ["auto", "manual"], "default": "auto", "group": "more" },
+      { "id": "interval", "type": "float", "min": 0, "max": 60, "step": 1, "default": 16, "group": "more",
+        "visibleWhen": { "param": "advance", "eq": "auto" } },
+      { "id": "rand", "type": "float", "min": 0, "max": 60, "step": 1, "default": 10, "group": "more",
+        "visibleWhen": { "param": "interval", "truthy": true } },
+      { "id": "tuned", "type": "int", "min": 0, "max": 5, "default": 0, "group": "more",
+        "enabledWhen": { "all": [{ "param": "on", "truthy": true }, { "not": { "param": "mode", "eq": "b" } }] } },
+      { "id": "old", "type": "bool", "default": false, "group": "more", "deprecated": {} },
+      { "id": "secret", "type": "int", "min": 0, "max": 9, "default": 0, "group": "more", "flags": ["hidden"] },
+      { "id": "go", "type": "action", "group": "more" }
+    ],
+    "migrations": [
+      { "from": 1, "to": 2, "steps": [
+        { "rename": { "from": "blend_old", "to": "blend" } },
+        { "remove": { "id": "gone" } },
+        { "coerceBool": { "id": "on" } },
+        { "mapValues": { "id": "mode", "map": { "x": "b" } } },
+        { "scale": { "id": "count", "factor": 2 } },
+        { "fill": { "id": "label", "value": "new" } }
+      ] }
+    ]
+  },
+  "defaults": {
+    "on": false, "count": 4, "blend": 1.7, "mode": "a", "label": "hi", "tint": "#112233ff", "preset": null, "list": [],
+    "advance": "auto", "interval": 16, "rand": 10, "tuned": 0, "old": false, "secret": 0
+  },
+  "resolve": [
+    { "name": "numbers move inside their range and onto their step; text and lists are cut",
+      "config": { "count": 42, "blend": 1.73, "label": "toolong", "list": ["a", "", 5, "b"], "interval": -3 },
+      "values": { "count": 10, "blend": 1.7, "label": "toolo", "list": ["a", "b"], "interval": 0 },
+      "findings": [["count", "clamped"], ["blend", "clamped"], ["label", "clamped"], ["list", "clamped"], ["interval", "clamped"]] },
+    { "name": "the wrong type, or a value outside an enum, takes the default",
+      "config": { "mode": "zzz", "tint": "red", "preset": 7, "on": "yes", "count": "3", "list": "a" },
+      "values": { "mode": "a", "tint": "#112233ff", "preset": null, "on": false, "count": 4, "list": [] },
+      "findings": [["on", "replaced"], ["count", "replaced"], ["mode", "replaced"], ["tint", "replaced"], ["preset", "replaced"], ["list", "replaced"]] },
+    { "name": "a legacy 0 or 1 becomes false or true",
+      "config": { "on": 1, "old": 0 },
+      "values": { "on": true, "old": false },
+      "findings": [["on", "coerced"], ["old", "coerced"]] },
+    { "name": "valid values pass untouched",
+      "config": { "on": true, "count": 7, "blend": 0.3, "mode": "b", "label": "abc", "tint": "#abcdef80", "preset": "p.pack/one", "list": ["p.pack/one", "p.pack/two"] },
+      "values": { "on": true, "count": 7, "blend": 0.3, "mode": "b", "label": "abc", "tint": "#abcdef80", "preset": "p.pack/one", "list": ["p.pack/one", "p.pack/two"] },
+      "findings": [] },
+    { "name": "unknown ids are kept apart and an action holds no value",
+      "config": { "extra": { "x": 1 }, "go": 1 },
+      "values": {},
+      "unknown": { "extra": { "x": 1 } },
+      "findings": [] }
+  ],
+  "migrate": [
+    { "name": "a version 1 record runs the declared steps",
+      "record": { "settingsVersion": 1, "config": { "blend_old": 2.5, "gone": 1, "on": 1, "mode": "x", "count": 3 } },
+      "config": { "blend": 2.5, "on": true, "mode": "b", "count": 6, "label": "new" },
+      "settingsVersion": 2, "newer": false },
+    { "name": "a record with no version counts as version 1",
+      "record": { "config": { "label": "kept" } },
+      "config": { "label": "kept" },
+      "settingsVersion": 2, "newer": false },
+    { "name": "a record at the current version is unchanged",
+      "record": { "settingsVersion": 2, "config": { "blend_old": 1, "mode": "x" } },
+      "config": { "blend_old": 1, "mode": "x" },
+      "settingsVersion": 2, "newer": false },
+    { "name": "a newer record is not migrated down",
+      "record": { "settingsVersion": 3, "config": { "fresh": true } },
+      "config": { "fresh": true },
+      "settingsVersion": 3, "newer": true }
+  ],
+  "fieldStates": [
+    { "name": "defaults: the deprecated and hidden parameters do not show, and tuned waits for on",
+      "config": {},
+      "hidden": ["old", "secret"],
+      "disabled": ["tuned"] },
+    { "name": "manual hides interval, and rand with it through the chain",
+      "config": { "advance": "manual", "on": true },
+      "hidden": ["interval", "rand", "old", "secret"],
+      "disabled": [] },
+    { "name": "a zero interval hides rand by its own condition; a changed deprecated value shows",
+      "config": { "interval": 0, "old": true, "on": true, "mode": "b" },
+      "hidden": ["rand", "secret"],
+      "disabled": ["tuned"] }
+  ],
+  "conditions": [
+    { "condition": { "param": "a", "eq": 1 }, "values": { "a": 1 }, "result": true },
+    { "condition": { "param": "a", "neq": 1 }, "values": { "a": 1 }, "result": false },
+    { "condition": { "param": "a", "in": ["x", "y"] }, "values": { "a": "y" }, "result": true },
+    { "condition": { "param": "a", "notIn": ["x", "y"] }, "values": { "a": "y" }, "result": false },
+    { "condition": { "param": "a", "eq": ["p", "q"] }, "values": { "a": ["p", "q"] }, "result": true },
+    { "condition": { "param": "a", "truthy": true }, "values": { "a": [] }, "result": false },
+    { "condition": { "param": "a", "truthy": true }, "values": { "a": "x" }, "result": true },
+    { "condition": { "param": "a", "falsy": true }, "values": { "a": 0 }, "result": true },
+    { "condition": { "param": "a", "eq": null }, "values": { "a": null }, "result": true },
+    { "condition": { "all": [{ "param": "a", "eq": 1 }, { "param": "b", "eq": 2 }] }, "values": { "a": 1, "b": 3 }, "result": false },
+    { "condition": { "any": [{ "param": "a", "eq": 1 }, { "param": "b", "eq": 2 }] }, "values": { "a": 1, "b": 3 }, "result": true },
+    { "condition": { "not": { "param": "a", "eq": 1 } }, "values": { "a": 1 }, "result": false }
+  ]
+}

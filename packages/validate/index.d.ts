@@ -117,3 +117,6 @@ export declare function validatePresetFile(content: string | Uint8Array | Record
 
 /** Every strings key a valid manifest needs in English, and every key a strings file may hold. */
 export declare function stringKeys(manifest: Manifest): { required: string[]; allowed: string[] };
+
+
+export * from './settings.js';
