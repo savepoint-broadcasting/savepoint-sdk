@@ -6,6 +6,8 @@
  */
 
 import { CONTRACT_VERSION, FIRST_PARTY_NAMESPACE, FORMATS, LIBRARY_KINDS, RESERVED_KINDS } from './contract.js';
+
+const ELEMENT_TITLE = 'element-title';
 import { failure, joinPath, subPath } from './failures.js';
 
 const PLACEABLE_ONLY = ['state', 'inputs', 'outputs', 'watermark', 'layout', 'settings', 'renders'];
@@ -155,7 +157,10 @@ function checkWatermark(element, base) {
   }
   if (watermark.mark === undefined && element.runtime.tier < 2) {
     out.push(failure('watermark-incomplete', joinPath(path, 'mark'),
-      `${path} applies, so it needs a mark: a PNG under elements/<local>/, or "host-standard".`));
+      `${path} applies, so it needs a mark: a PNG under elements/<local>/, "host-standard" or, for a first-party element, "element-title".`));
+  }
+  if (watermark.mark === ELEMENT_TITLE && watermark.placement !== undefined) {
+    out.push(notAllowed(path, 'placement', 'a watermark the element draws as a centred title'));
   }
   return out;
 }
@@ -168,6 +173,10 @@ function checkFirstParty(manifest, element, base) {
   }
   if (element.inputs?.media !== undefined) {
     out.push(failure('first-party-only', subPath(base, 'inputs.media'), `${base}.inputs.media is for elements shipped inside SavePoint only. Remove it.`));
+  }
+  if (element.watermark?.mark === ELEMENT_TITLE) {
+    out.push(failure('first-party-only', subPath(base, 'watermark.mark'),
+      `${base}.watermark.mark "${ELEMENT_TITLE}" is for elements shipped inside SavePoint only. Use a PNG mark or "host-standard".`));
   }
   return out;
 }

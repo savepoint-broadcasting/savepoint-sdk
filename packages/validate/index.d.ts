@@ -72,8 +72,8 @@ export interface FormatRule {
   readonly trackComponents: boolean;
 }
 
-export declare const CONTRACT_VERSION: '0.1';
-export declare const CONTRACT_SEMVER: '0.1.0';
+export declare const CONTRACT_VERSION: '0.2';
+export declare const CONTRACT_SEMVER: '0.2.0';
 export declare const ERROR_KINDS: ReadonlyArray<ErrorKind>;
 export declare const LOCALES: ReadonlyArray<Locale>;
 export declare const ENGINES: Readonly<Record<string, number>>;

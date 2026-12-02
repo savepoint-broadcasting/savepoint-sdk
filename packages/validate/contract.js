@@ -1,6 +1,6 @@
 /**
  * @module contract
- * The contract constants of SDK contract 0.1: the version, the closed lists and the limits.
+ * The contract constants of SDK contract 0.2: the version, the closed lists and the limits.
  *
  * These are fixed in code on purpose. Vendors' tools, the store's intake and every host run the same validator
  * release, so a limit that one party could tune would let a package pass in one place and fail in another. A value
@@ -8,13 +8,21 @@
  */
 
 /** The contract this validator implements, as MAJOR.MINOR. */
-export const CONTRACT_VERSION = '0.1';
+export const CONTRACT_VERSION = '0.2';
 
 /** The same contract as a semver version, which the manifest's `sdk` range is tested against. */
-export const CONTRACT_SEMVER = '0.1.0';
+export const CONTRACT_SEMVER = '0.2.0';
 
 /** The publisher namespace reserved for packages SavePoint itself ships. */
 export const FIRST_PARTY_NAMESPACE = 'fm.savepoint';
+
+/**
+ * Watermark marks that name no package file. `host-standard` is the host's own tile, drawn in a corner over the layer.
+ * `element-title` (contract 0.2) is a periodic title the element draws inside its engine, so the engine's own effects
+ * can carry it, and stops drawing while the host's licence flag `watermarkOff` is set. It is for first-party elements only,
+ * because a third-party element could simply not draw it.
+ */
+export const BUILT_IN_MARKS = Object.freeze(['host-standard', 'element-title']);
 
 /** The locales a strings file or a terms file may use; English is required. */
 export const LOCALES = Object.freeze(['en', 'es', 'de', 'pt', 'fr', 'hi', 'he', 'ja', 'ko']);
@@ -31,7 +39,7 @@ export const LIBRARY_KINDS = Object.freeze({
 });
 
 /**
- * The formats contract 0.1 accepts, each with the tier of its content, the engine that plays it, the kinds that may
+ * The formats contract 0.2 accepts, each with the tier of its content, the engine that plays it, the kinds that may
  * use it, the graphics it needs, the extension of its data files and whether it may appear on `track-components`.
  * `butterchurn-eel` is Butterchurn 3 preset JSON whose equations travel as EEL source, run by SavePoint's WASM-only
  * engine copy; the JavaScript preset form is refused.
@@ -50,7 +58,7 @@ export const FORMATS = Object.freeze({
 /** Engine names this contract knows, with the one major each supports. */
 export const ENGINES = Object.freeze({ butterchurn: 3 });
 
-/** The host sources a parameter may draw options from in contract 0.1. */
+/** The host sources a parameter may draw options from in contract 0.2. */
 export const HOST_SOURCES = Object.freeze(['presets']);
 
 /** Hints each parameter type accepts; the first is the default look. */

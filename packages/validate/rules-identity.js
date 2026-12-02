@@ -29,7 +29,7 @@ export function checkIdentity(manifest, options) {
 function checkSdkRange(sdk) {
   const range = parseRange(sdk);
   if (!range) {
-    return [failure('sdk-range-invalid', 'sdk', `sdk "${sdk}" is not a range this contract reads. Use ^0.1.0, ~0.1.0 or an exact 0.1.0.`)];
+    return [failure('sdk-range-invalid', 'sdk', `sdk "${sdk}" is not a range this contract reads. Use ^${CONTRACT_SEMVER}, ~${CONTRACT_SEMVER} or an exact ${CONTRACT_SEMVER}.`)];
   }
   const out = [];
   const place = placeInRange(parseVersion(CONTRACT_SEMVER), range);

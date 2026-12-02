@@ -310,7 +310,7 @@
         "applies": { "type": "boolean" },
         "removedBy": { "enum": ["watermark_off", "vendor-binary"] },
         "mark": {
-          "description": "A PNG under elements/<local>/, or host-standard.",
+          "description": "A PNG under elements/<local>/; host-standard, the host's own corner tile; or element-title, a periodic title a first-party element draws inside its engine and stops drawing while the licence flag watermarkOff is set (contract 0.2).",
           "type": "string",
           "minLength": 1,
           "maxLength": 255

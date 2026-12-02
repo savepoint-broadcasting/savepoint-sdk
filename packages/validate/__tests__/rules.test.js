@@ -207,3 +207,15 @@ test('failures are frozen and carry plain messages without dashes', () => {
   assert.ok(Object.isFrozen(result.failures));
   assert.equal(bytes('a').length, 1);
 });
+
+test('a first-party element may draw its own periodic title as its watermark (contract 0.2)', () => {
+  const fixture = visualizer();
+  const changed = applyOps(fixture, [
+    set(['elements', 0, 'watermark'], { applies: true, removedBy: 'watermark_off', mark: 'element-title' }),
+    { op: 'removeFile', file: 'elements/reactive/mark.png' },
+  ]);
+  const result = validatePackage(changed.manifest, changed.files, fixture.options);
+  assert.deepEqual(result.failures, []);
+  // The title names no file, so nothing is looked up for it.
+  assert.ok(!kinds(result).includes('file-missing'));
+});

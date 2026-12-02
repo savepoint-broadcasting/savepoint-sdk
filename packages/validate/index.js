@@ -1,6 +1,6 @@
 /**
  * @module savepoint-sdk/validate
- * The SavePoint element package validator for SDK contract 0.1.
+ * The SavePoint element package validator for SDK contract 0.2.
  *
  * Pure: it reads no file, opens no connection, logs nothing and keeps no state between calls. The caller hands it
  * a manifest object and, for a whole package, a listing of the package's files with their content; it returns
@@ -43,7 +43,7 @@ const OPTION_NAMES = ['bundled', 'developerMode', 'hostEngines'];
 /**
  * @typedef {object} ValidateOptions
  * @property {boolean} [bundled] the package ships inside the SavePoint client (the bundled root); only such a
- *   package may use the fm.savepoint namespace in contract 0.1
+ *   package may use the fm.savepoint namespace in contract 0.2
  * @property {boolean} [developerMode] accept pre-release package versions
  * @property {string[]} [hostEngines] the engines the calling host ships, as name@major; when given, a package
  *   naming another engine is refused with the update message

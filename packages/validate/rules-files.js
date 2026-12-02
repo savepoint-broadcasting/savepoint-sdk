@@ -6,7 +6,7 @@
  * executables and nested archives are refused wherever they appear.
  */
 
-import { FORMATS, LIMITS, LOCALES, REFUSED_EXTENSIONS, ROLE_EXTENSIONS, ROLE_FOLDERS } from './contract.js';
+import { BUILT_IN_MARKS, FORMATS, LIMITS, LOCALES, REFUSED_EXTENSIONS, ROLE_EXTENSIONS, ROLE_FOLDERS } from './contract.js';
 import { failure, joinPath, subPath } from './failures.js';
 import { readImageInfo } from './image-info.js';
 import { parseJsonText } from './json-text.js';
@@ -36,7 +36,7 @@ export function namedFiles(manifest) {
     const base = joinPath('elements', e);
     const own = `elements/${element.id.slice(element.id.lastIndexOf('.') + 1)}/`;
     add(element.runtime.main, 'main', subPath(base, 'runtime.main'), own);
-    if (element.watermark?.mark !== 'host-standard') add(element.watermark?.mark, 'mark', subPath(base, 'watermark.mark'), own);
+    if (!BUILT_IN_MARKS.includes(element.watermark?.mark)) add(element.watermark?.mark, 'mark', subPath(base, 'watermark.mark'), own);
     add(element.provenance?.packaging?.file, 'notice', subPath(base, 'provenance.packaging.file'));
     (element.provenance?.textures ?? []).forEach((file, i) => add(file, 'texture', joinPath(subPath(base, 'provenance.textures'), i)));
     (element.presets ?? []).forEach((preset, i) => {
