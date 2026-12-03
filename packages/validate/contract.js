@@ -200,6 +200,18 @@ export const RESERVED_CHORDS = Object.freeze([
   { code: 'KeyZ', ctrl: true, why: 'it stays with undo' },
   { code: 'KeyZ', ctrl: true, shift: true, why: 'it stays with redo' },
   { code: 'KeyY', ctrl: true, why: 'it stays with redo' },
+  // The studio's own keys (SDK 0.3.1), with each modifier set its listener answers to: saving ignores Shift, the
+  // talk key ignores modifiers, and a scene key is a bare digit on the main row or the number pad.
+  { code: 'KeyS', ctrl: true, why: 'the studio keeps it for saving the scene' },
+  { code: 'KeyS', ctrl: true, shift: true, why: 'the studio keeps it for saving the scene' },
+  { code: 'KeyM', why: 'the studio keeps it for talking while held' },
+  { code: 'KeyM', shift: true, why: 'the studio keeps it for talking while held' },
+  { code: 'KeyM', alt: true, why: 'the studio keeps it for talking while held' },
+  { code: 'KeyM', alt: true, shift: true, why: 'the studio keeps it for talking while held' },
+  { code: 'KeyM', ctrl: true, shift: true, why: 'the studio keeps it for talking while held' },
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap((n) => [`Digit${n}`, `Numpad${n}`].map((code) => ({
+    code, why: 'the studio keeps it for showing a scene',
+  }))),
 ].map((chord) => Object.freeze(chord)));
 
 /** The inputs a buyer may be asked for by a vendor fulfilment, in the store's snake_case. */

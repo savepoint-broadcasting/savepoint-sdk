@@ -1,0 +1,50 @@
+/**
+ * TypeScript declarations for the contract's constants (contract.js), so a host can read them on their own: the
+ * versions, the limits, and the key lists a studio uses to refuse chords the browser, the system or the studio keeps.
+ */
+
+export declare const CONTRACT_VERSION: string;
+export declare const CONTRACT_SEMVER: string;
+export declare const FIRST_PARTY_NAMESPACE: string;
+export declare const BUILT_IN_MARKS: readonly string[];
+export declare const LOCALES: readonly string[];
+export declare const RESERVED_KINDS: readonly string[];
+export declare const LIBRARY_KINDS: Readonly<Record<string, string>>;
+export declare const FORMATS: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+export declare const ENGINES: Readonly<Record<string, number>>;
+export declare const HOST_SOURCES: readonly string[];
+export declare const TYPE_HINTS: Readonly<Record<string, readonly string[]>>;
+export declare const TYPE_FIELDS: Readonly<Record<string, readonly string[]>>;
+export declare const RESERVED_FLAGS: readonly string[];
+export declare const SETTINGS_RECORD_MAX_BYTES: number;
+export declare const STRING_VALUE_MAX_LENGTH: number;
+export declare const CONDITION_MAX_DEPTH: number;
+export declare const LIMITS: Readonly<{
+  maxFiles: number;
+  maxFileBytes: number;
+  maxPackageBytes: number;
+  maxPresetBytes: number;
+  maxImagePixels: number;
+  maxPathLength: number;
+  maxSegmentLength: number;
+  iconSize: number;
+}>;
+export declare const ROLE_EXTENSIONS: Readonly<Record<string, readonly string[]>>;
+export declare const ROLE_FOLDERS: Readonly<Record<string, string>>;
+export declare const REFUSED_EXTENSIONS: readonly string[];
+export declare const WINDOWS_RESERVED_NAMES: readonly string[];
+
+/** Key codes that are modifiers on their own and cannot be a shortcut's key. */
+export declare const MODIFIER_CODES: readonly string[];
+
+/** A chord no element may declare as a default, matched on its exact modifiers, with the reason a studio shows. */
+export interface ReservedChord {
+  readonly code: string;
+  readonly ctrl?: boolean;
+  readonly shift?: boolean;
+  readonly alt?: boolean;
+  readonly why: string;
+}
+
+export declare const RESERVED_CHORDS: readonly ReservedChord[];
+export declare const BUYER_INPUTS: readonly string[];

@@ -219,3 +219,25 @@ test('a first-party element may draw its own periodic title as its watermark (co
   // The title names no file, so nothing is looked up for it.
   assert.ok(!kinds(result).includes('file-missing'));
 });
+
+test('the studio\'s own keys are refused as defaults, each with its reason (SDK 0.3.1)', () => {
+  const chords = [
+    [{ code: 'KeyS', ctrl: true }, 'saving the scene'],
+    [{ code: 'KeyS', ctrl: true, shift: true }, 'saving the scene'],
+    [{ code: 'KeyM' }, 'talking while held'],
+    [{ code: 'KeyM', shift: true }, 'talking while held'],
+    [{ code: 'KeyM', ctrl: true, shift: true }, 'talking while held'],
+    [{ code: 'KeyM', alt: true, shift: true }, 'talking while held'],
+    [{ code: 'Digit3' }, 'showing a scene'],
+    [{ code: 'Numpad9' }, 'showing a scene'],
+  ];
+  for (const [chord, why] of chords) {
+    const result = settingsWith((s) => { s.parameters[9].defaultKeys = [chord]; });
+    const failure = result.failures.find((f) => f.kind === 'key-reserved');
+    assert.ok(failure, `${JSON.stringify(chord)} is refused`);
+    assert.match(failure.message, new RegExp(`the studio keeps it for ${why}`));
+  }
+  // A scene key with a modifier, and Ctrl M (kept by the desktop app already), are judged on their own terms.
+  const shifted = settingsWith((s) => { s.parameters[9].defaultKeys = [{ code: 'Digit3', shift: true }]; });
+  assert.ok(!kinds(shifted).includes('key-reserved'));
+});

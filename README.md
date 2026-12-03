@@ -101,7 +101,7 @@ Beyond the schemas, which refuse every field they do not define:
   redistributable is refused.
 - **Settings.** Parameter types `bool`, `int`, `float`, `enum`, `string`, `color`, `asset` and `action`, each with only
   the fields its type takes; defaults inside their range and on their step; groups, conditions that name declared
-  parameters and never loop; default keys that avoid the chords the browser, the desktop app and the system keep;
+  parameters and never loop; default keys that avoid the chords the browser, the desktop app, the system and the studio keep;
   data-only migrations one version at a time; and default settings under the studio's 16 KB layer limit. The `media`,
   `font` and `point2d` types arrive with their host sources in a later 0.x contract.
 - **Files.** Every file in the package must be `manifest.json`, a strings file, or a file the manifest names; any other
@@ -120,6 +120,8 @@ Beyond the schemas, which refuse every field they do not define:
 - The watermark mark `element-title`, for first-party elements (see "What contract 0.2 checks").
 - Packages declare `^0.2.0`. A package written for contract 0.1 is refused with `sdk-older-contract`, as a 0.x minor
   may break.
+- Since SDK 0.3.1, default keys also avoid the studio's own: Ctrl S (saving the scene), M alone or with Shift, Alt or both, or with Ctrl Shift (talking while held) and the
+  digits 1 to 9 (showing a scene). A package that declared one could never have it in the studio.
 
 ## Tests
 
