@@ -1,8 +1,8 @@
 {
   "name": "savepoint-sdk",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "private": true,
-  "description": "Schemas and validator for SavePoint element packages, contract 0.2 (pre-release)",
+  "description": "Schemas, validator and review checklist for SavePoint element packages, contract 0.2 (pre-release)",
   "license": "Apache-2.0",
   "type": "module",
   "engines": {

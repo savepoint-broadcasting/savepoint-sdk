@@ -18,6 +18,9 @@ chosen yet, so `package.json` is marked private.
 | `packages/validate/` | The validator: plain ES modules with no dependency, and hand-written TypeScript declarations |
 | `conformance/contract-0/` | Valid fixture packages and invalid cases, each with the failure kinds it must produce |
 | `scripts/build-schema-module.mjs` | Writes `packages/validate/schemas.generated.js` from the JSON schema files |
+| `review/checklist-v0.md` | The review checklist: the lines every package goes through, by runtime tier |
+| `review/names/v0.json` | The blocked and reserved names list, version 0 (the module `packages/validate/names-v0.js` is its source) |
+| `review/record.schema.json` | The review record: one package version's results against the checklist |
 
 The JSON schema files are the source of truth. After editing one, run `npm run schemas`; a test fails while the
 generated module and the JSON files differ.
@@ -122,6 +125,26 @@ Beyond the schemas, which refuse every field they do not define:
   may break.
 - Since SDK 0.3.1, default keys also avoid the studio's own: Ctrl S (saving the scene), M alone or with Shift, Alt or both, or with Ctrl Shift (talking while held) and the
   digits 1 to 9 (showing a scene). A package that declared one could never have it in the studio.
+
+## Reviewing a package
+
+Since SDK 0.4.0. Before SavePoint lists or ships a package, a reviewer works through `review/checklist-v0.md` for the
+package's runtime tier and keeps the results in a review record (`review/record.schema.json`).
+
+```js
+import { checkNames, validatePackage } from './packages/validate/index.js';
+
+const checks = validatePackage(manifest, files, { bundled: false });
+const names = checkNames(manifest, files);
+// names.blocked: reserved names outside the reserved publisher; the reviewer rejects or asks for changes.
+// names.flagged: platform names and claims of standing; a person reads each one in context.
+```
+
+`checkNames` is a review-time check, not part of `validatePackage`, so a host never refuses a package on it. It reads
+the publisher, each notice's component and holder, each preset's title, authors and attribution, and every text value
+in the strings files. It compares whole words, without regard to case, after NFKC normalisation and with zero-width and
+other format characters removed. A names list is never edited once released; a change is a new version, and the record
+names the version it ran with.
 
 ## Tests
 

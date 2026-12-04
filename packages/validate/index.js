@@ -12,6 +12,9 @@
  *
  * It also carries the settings functions a host runs on saved values (settings.js, EL-003): migrate, resolve, the
  * condition evaluator and the save-time check.
+ *
+ * And the review-time names check (names.js, since SDK 0.4.0), which a reviewer and the store's intake run; a host
+ * never refuses a package on it.
  */
 
 import { CONTRACT_SEMVER, CONTRACT_VERSION, ENGINES, FORMATS, LIMITS, LOCALES } from './contract.js';
@@ -27,6 +30,7 @@ import { createSchemaChecker, findNonJson } from './schema-check.js';
 import { MANIFEST_SCHEMA, PARAMETERS_SCHEMA, STRINGS_SCHEMA } from './schemas.generated.js';
 
 export { decimalsOf, evaluateCondition, fieldStates, FINDING_REASONS, migrateSettings, resolveSettings, validateValues } from './settings.js';
+export { checkNames, NAMES_V0 } from './names.js';
 
 export { CONTRACT_SEMVER, CONTRACT_VERSION, ENGINES, ERROR_KINDS, FORMATS, LIMITS, LOCALES };
 export { MANIFEST_SCHEMA, PARAMETERS_SCHEMA, STRINGS_SCHEMA, STRINGS_SCHEMA_ID };

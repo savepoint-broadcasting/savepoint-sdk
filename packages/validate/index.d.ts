@@ -120,3 +120,32 @@ export declare function stringKeys(manifest: Manifest): { required: string[]; al
 
 
 export * from './settings.js';
+
+/** A names list (names-v0.js; published as review/names/v<N>.json). */
+export interface NamesList {
+  version: number;
+  reserved: { publisher: string; why: string; names: ReadonlyArray<string> };
+  flagged: ReadonlyArray<{ group: string; why: string; names: ReadonlyArray<string> }>;
+}
+
+/** One name found by checkNames: which name, in which field, the field's text (up to 120 characters) and why. */
+export interface NameFinding {
+  name: string;
+  group: string;
+  where: string;
+  text: string;
+  why: string;
+}
+
+/** What checkNames found: blocked names the reviewer rejects, and flagged names a person reads in context. */
+export interface NamesResult {
+  list: number;
+  blocked: NameFinding[];
+  flagged: NameFinding[];
+}
+
+/** The blocked and reserved names list, version 0. */
+export declare const NAMES_V0: Readonly<NamesList>;
+
+/** The review-time names check (checklist v0 line C4). Never part of validatePackage. Since SDK 0.4.0. */
+export declare function checkNames(manifest: unknown, files?: ReadonlyArray<PackageFile>, list?: NamesList): NamesResult;

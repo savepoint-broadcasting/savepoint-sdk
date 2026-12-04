@@ -1,0 +1,42 @@
+{
+  "version": 0,
+  "reserved": {
+    "publisher": "fm.savepoint",
+    "why": "SavePoint names are reserved for packages SavePoint itself ships.",
+    "names": [
+      "SavePoint",
+      "Save Point",
+      "savepoint.fm",
+      "SavePoint Radio"
+    ]
+  },
+  "flagged": [
+    {
+      "group": "standing",
+      "why": "A claim of standing, such as an endorsement, that a person must confirm before it is shown.",
+      "names": [
+        "official",
+        "verified",
+        "approved",
+        "certified",
+        "endorsed"
+      ]
+    },
+    {
+      "group": "platform",
+      "why": "A platform’s name: a person checks the package does not pass itself off as the platform’s own.",
+      "names": [
+        "YouTube",
+        "Twitch",
+        "Discord",
+        "Kick",
+        "Mixcloud",
+        "Spotify",
+        "Substack",
+        "Facebook",
+        "Instagram",
+        "TikTok"
+      ]
+    }
+  ]
+}
