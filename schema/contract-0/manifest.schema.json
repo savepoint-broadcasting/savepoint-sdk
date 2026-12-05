@@ -349,6 +349,13 @@
           "maxItems": 256,
           "items": { "$ref": "#/$defs/path" }
         },
+        "sprites": {
+          "description": "Sprite images under presets/ that the presets' sprites name (contract 0.4).",
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 256,
+          "items": { "$ref": "#/$defs/path" }
+        },
         "packaging": {
           "description": "A packaging notice, kept apart from preset authorship.",
           "type": "object",

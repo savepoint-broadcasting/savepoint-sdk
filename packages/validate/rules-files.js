@@ -6,11 +6,12 @@
  * executables and nested archives are refused wherever they appear.
  */
 
-import { BUILT_IN_MARKS, FORMATS, LIMITS, LOCALES, REFUSED_EXTENSIONS, ROLE_EXTENSIONS, ROLE_FOLDERS } from './contract.js';
+import { BUILT_IN_MARKS, EXTENDED_PRESETS_SINCE, FORMATS, LIMITS, LOCALES, REFUSED_EXTENSIONS, ROLE_EXTENSIONS, ROLE_FOLDERS } from './contract.js';
 import { failure, joinPath, subPath } from './failures.js';
 import { readImageInfo } from './image-info.js';
 import { parseJsonText } from './json-text.js';
 import { caseKey, extensionOf, globToRegExp, pathProblem } from './paths.js';
+import { sdkReaches } from './rules-identity.js';
 import { checkPreset } from './rules-presets.js';
 import { canonical, isPlainObject } from './schema-check.js';
 
@@ -39,6 +40,7 @@ export function namedFiles(manifest) {
     if (!BUILT_IN_MARKS.includes(element.watermark?.mark)) add(element.watermark?.mark, 'mark', subPath(base, 'watermark.mark'), own);
     add(element.provenance?.packaging?.file, 'notice', subPath(base, 'provenance.packaging.file'));
     (element.provenance?.textures ?? []).forEach((file, i) => add(file, 'texture', joinPath(subPath(base, 'provenance.textures'), i)));
+    (element.provenance?.sprites ?? []).forEach((file, i) => add(file, 'sprite', joinPath(subPath(base, 'provenance.sprites'), i)));
     (element.presets ?? []).forEach((preset, i) => {
       const path = joinPath(subPath(base, 'presets'), i);
       add(preset.file, 'preset', joinPath(path, 'file'));
@@ -211,7 +213,9 @@ function checkContent(path, extension, bytes, roles, manifest, strings) {
   if (!TEXT_EXTENSIONS.includes(extension)) return [];
   const decoded = decodeText(bytes);
   if (decoded.problem) return [failure('file-content-mismatch', '', `"${path}" ${decoded.problem}.`, path)];
-  if (roles.has('preset') || (roles.has('main') && isPresetMain(manifest, path))) return checkPreset(decoded.text, path);
+  if (roles.has('preset') || (roles.has('main') && isPresetMain(manifest, path))) {
+    return checkPreset(decoded.text, path, { extended: sdkReaches(manifest.sdk, EXTENDED_PRESETS_SINCE) });
+  }
   if (extension !== '.json') return [];
   const { value, problem } = parseJsonText(decoded.text);
   if (problem) return [failure('json-invalid', '', `"${path}" ${problem}.`, path)];

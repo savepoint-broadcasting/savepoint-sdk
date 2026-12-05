@@ -4,6 +4,11 @@
  * EEL source, compiled to WebAssembly by SavePoint's WASM-only engine. A preset carrying JavaScript equations, or
  * asking for JavaScript with `useJS`, is refused, because the engine builds those with `new Function`. The shape is
  * the one converted presets have: four shapes, four waves, numeric base values and EEL and shader source strings.
+ *
+ * Contract 0.4 adds extended presets, for packages whose `sdk` range reaches it: up to 16 shapes and 16 waves, and an
+ * optional `sprites` list. A sprite names an image the package lists under `provenance.sprites`, and carries base
+ * values, init and per-frame EEL code, an optional colour key, and optional `extras`: plain values from the source
+ * format that the engine does not interpret.
  */
 
 import { LIMITS } from './contract.js';
@@ -17,8 +22,16 @@ const SHAPE_FIELDS = ['baseVals', 'init_eqs_eel', 'frame_eqs_eel'];
 const WAVE_FIELDS = ['baseVals', 'init_eqs_eel', 'frame_eqs_eel', 'point_eqs_eel'];
 const JAVASCRIPT_FIELD = /^useJS$|_eqs_str$|^(init|frame|pixel|point)_eqs$/;
 const BASE_VALUE_NAME = /^[a-z_][a-z0-9_]{0,63}$/;
-const SHAPE_COUNT = 4;
-const WAVE_COUNT = 4;
+const OPTIONAL_TOP_FIELDS = ['sprites'];
+const SPRITE_FIELDS = ['image', 'baseVals', 'init_eqs_eel', 'frame_eqs_eel'];
+const OPTIONAL_SPRITE_FIELDS = ['colorkey', 'extras'];
+const SPRITE_IMAGE_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
+const EXTRA_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
+const BASE_COUNT = 4;
+const EXTENDED_COUNT = 16;
+const MAX_SPRITES = 16;
+const MAX_EXTRAS = 64;
+const MAX_EXTRA_TEXT = 256;
 const MAX_BASE_VALUES = 256;
 const MAX_SOURCE_LENGTH = 65536;
 const MAX_REPORTED = 10;
@@ -27,9 +40,11 @@ const MAX_REPORTED = 10;
  * Check one preset file's content.
  * @param {string|Uint8Array|object} content the file's text or bytes, or an already parsed object
  * @param {string} file the file's path in the package, used in messages
+ * @param {{ extended?: boolean }} [options] `extended`: the package's sdk range reaches contract 0.4, so its presets may
+ *   have up to 16 shapes and waves and carry sprites (default true: a lone preset is checked against this contract)
  * @returns {object[]} failures
  */
-export function checkPreset(content, file) {
+export function checkPreset(content, file, { extended = true } = {}) {
   const parsed = parse(content, file);
   if (parsed.failures) return parsed.failures;
   const preset = parsed.value;
@@ -41,7 +56,8 @@ export function checkPreset(content, file) {
   }
   const out = [];
   for (const key of Object.keys(preset)) {
-    if (!TOP_FIELDS.includes(key)) out.push(bad(file, `has the field "${key}", which the butterchurn-eel format does not define`));
+    if (OPTIONAL_TOP_FIELDS.includes(key) && !extended) out.push(bad(file, `has "${key}", which needs a package that declares contract 0.4 or later`));
+    else if (!TOP_FIELDS.includes(key) && !OPTIONAL_TOP_FIELDS.includes(key)) out.push(bad(file, `has the field "${key}", which the butterchurn-eel format does not define`));
   }
   for (const key of TOP_FIELDS) {
     if (!Object.hasOwn(preset, key)) out.push(bad(file, missingWords(key)));
@@ -49,8 +65,10 @@ export function checkPreset(content, file) {
   if (Object.hasOwn(preset, 'version') && preset.version !== 1 && preset.version !== 2) out.push(bad(file, 'has a version other than 1 or 2'));
   out.push(...baseValues(preset.baseVals, 'baseVals', file));
   for (const key of SOURCE_FIELDS) out.push(...sourceText(preset[key], key, file));
-  out.push(...parts(preset.shapes, 'shapes', SHAPE_COUNT, SHAPE_FIELDS, file));
-  out.push(...parts(preset.waves, 'waves', WAVE_COUNT, WAVE_FIELDS, file));
+  const most = extended ? EXTENDED_COUNT : BASE_COUNT;
+  out.push(...parts(preset.shapes, 'shapes', most, SHAPE_FIELDS, file));
+  out.push(...parts(preset.waves, 'waves', most, WAVE_FIELDS, file));
+  if (extended && Object.hasOwn(preset, 'sprites')) out.push(...sprites(preset.sprites, file));
   return out.slice(0, MAX_REPORTED);
 }
 
@@ -82,7 +100,7 @@ function javascriptFields(preset) {
     }
   };
   scan(preset, '');
-  for (const list of ['shapes', 'waves']) {
+  for (const list of ['shapes', 'waves', 'sprites']) {
     if (Array.isArray(preset[list])) preset[list].forEach((item, i) => scan(item, `${list}[${i}].`));
   }
   return found;
@@ -111,9 +129,11 @@ function sourceText(value, where, file) {
   return value.length > MAX_SOURCE_LENGTH ? [bad(file, `has ${where} longer than ${MAX_SOURCE_LENGTH} characters`)] : [];
 }
 
-function parts(list, where, count, fields, file) {
+function parts(list, where, most, fields, file) {
   if (list === undefined) return [];
-  if (!Array.isArray(list) || list.length !== count) return [bad(file, `must have exactly ${count} ${where}`)];
+  if (!Array.isArray(list) || list.length < BASE_COUNT || list.length > most) {
+    return [bad(file, most === BASE_COUNT ? `must have exactly ${BASE_COUNT} ${where}` : `must have from ${BASE_COUNT} to ${most} ${where}`)];
+  }
   const out = [];
   list.forEach((item, i) => {
     const at = `${where}[${i}]`;
@@ -131,6 +151,47 @@ function parts(list, where, count, fields, file) {
     for (const key of fields.slice(1)) out.push(...sourceText(item[key], `${at}.${key}`, file));
   });
   return out;
+}
+
+function sprites(list, file) {
+  if (!Array.isArray(list) || list.length > MAX_SPRITES) return [bad(file, `has sprites that are not a list of at most ${MAX_SPRITES}`)];
+  const out = [];
+  list.forEach((sprite, i) => {
+    const at = `sprites[${i}]`;
+    if (!isPlainObject(sprite)) {
+      out.push(bad(file, `has ${at} that is not an object`));
+      return;
+    }
+    for (const key of Object.keys(sprite)) {
+      if (!SPRITE_FIELDS.includes(key) && !OPTIONAL_SPRITE_FIELDS.includes(key)) out.push(bad(file, `has the field "${key}" in ${at}, which the butterchurn-eel format does not define`));
+    }
+    for (const key of SPRITE_FIELDS) {
+      if (!Object.hasOwn(sprite, key)) out.push(bad(file, `is missing ${at}.${key}`));
+    }
+    if (Object.hasOwn(sprite, 'image') && (typeof sprite.image !== 'string' || !SPRITE_IMAGE_NAME.test(sprite.image))) {
+      out.push(bad(file, `has ${at}.image that is not a plain image name`));
+    }
+    if (Object.hasOwn(sprite, 'colorkey') && !(Number.isInteger(sprite.colorkey) && sprite.colorkey >= 0 && sprite.colorkey <= 0xffffff)) {
+      out.push(bad(file, `has ${at}.colorkey that is not an RGB colour number from 0 to 16777215`));
+    }
+    out.push(...baseValues(sprite.baseVals, `${at}.baseVals`, file));
+    out.push(...sourceText(sprite.init_eqs_eel, `${at}.init_eqs_eel`, file));
+    out.push(...sourceText(sprite.frame_eqs_eel, `${at}.frame_eqs_eel`, file));
+    if (Object.hasOwn(sprite, 'extras')) out.push(...extras(sprite.extras, `${at}.extras`, file));
+  });
+  return out;
+}
+
+function extras(values, where, file) {
+  if (!isPlainObject(values)) return [bad(file, `has ${where} that is not an object`)];
+  const entries = Object.entries(values);
+  if (entries.length > MAX_EXTRAS) return [bad(file, `has more than ${MAX_EXTRAS} values in ${where}`)];
+  for (const [name, value] of entries) {
+    if (!EXTRA_NAME.test(name)) return [bad(file, `has the name "${name}" in ${where}, which is not a plain name`)];
+    const ok = (typeof value === 'number' && Number.isFinite(value)) || (typeof value === 'string' && value.length <= MAX_EXTRA_TEXT);
+    if (!ok) return [bad(file, `has ${where}.${name} that is neither a finite number nor text of at most ${MAX_EXTRA_TEXT} characters`)];
+  }
+  return [];
 }
 
 function bad(file, reason) {

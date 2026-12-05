@@ -25,9 +25,9 @@ const setString = (file, keys, value) => ({ op: 'setJson', file: `strings/${file
 const deleteString = (file, keys) => ({ op: 'deleteJson', file: `strings/${file}.json`, path: keys });
 const at = (result, kind) => result.failures.filter((f) => f.kind === kind).map((f) => f.path);
 
-test('the token is {{minutes}} and the contract is 0.3', () => {
+test('the token is {{minutes}} and the contract is 0.4', () => {
   assert.equal(OFFER_BODY_TOKEN, '{{minutes}}');
-  assert.equal(CONTRACT_SEMVER, '0.3.0');
+  assert.equal(CONTRACT_SEMVER, '0.4.0');
 });
 
 test('an offer passes in English and in a translation, with {{minutes}} any number of times', () => {
@@ -148,28 +148,28 @@ test('validateStrings applies the same offer rules', () => {
   assert.deepEqual(at(validateStrings(fixture.manifest, { en }, fixture.options), 'strings-markup'), [`${KEY}.title`]);
 });
 
-test('a package written for contract 0.2 still loads, since 0.3 only adds', () => {
-  assert.deepEqual(READS_EARLIER, ['0.2.0']);
+test('a package written for contract 0.2 or 0.3 still loads, since 0.3 and 0.4 only add', () => {
+  assert.deepEqual(READS_EARLIER, ['0.3.0', '0.2.0']);
   const withoutOffer = (sdk) => packageWith([{ op: 'set', path: ['sdk'], value: sdk }, deleteString('en', OFFER), deleteString('es', OFFER)]);
-  for (const sdk of ['^0.2.0', '~0.2.0', '0.2.0', '^0.3.0', '~0.3.0', '0.3.0']) assert.deepEqual(withoutOffer(sdk).failures, [], sdk);
+  for (const sdk of ['^0.2.0', '~0.2.0', '0.2.0', '^0.3.0', '~0.3.0', '0.3.0', '^0.4.0', '~0.4.0', '0.4.0']) assert.deepEqual(withoutOffer(sdk).failures, [], sdk);
   const pack = loadFixture('vendor-preset-pack');
   assert.deepEqual(packageWith([{ op: 'set', path: ['sdk'], value: '^0.2.0' }], pack).failures, [], 'a preset pack written for 0.2');
 });
 
-test('a contract older than 0.2, or newer than 0.3, is still refused', () => {
+test('a contract older than 0.2, or newer than 0.4, is still refused', () => {
   for (const sdk of ['^0.1.0', '~0.1.0', '0.1.0']) {
     const result = packageWith([{ op: 'set', path: ['sdk'], value: sdk }, deleteString('en', OFFER), deleteString('es', OFFER)]);
     assert.deepEqual(kinds(result), ['sdk-older-contract'], sdk);
-    assert.match(result.failures[0].message, /older contract than 0\.3/);
+    assert.match(result.failures[0].message, /older contract than 0\.4/);
   }
-  assert.deepEqual(kinds(packageWith([{ op: 'set', path: ['sdk'], value: '^0.4.0' }])), ['sdk-newer-contract']);
+  assert.deepEqual(kinds(packageWith([{ op: 'set', path: ['sdk'], value: '^0.5.0' }])), ['sdk-newer-contract']);
 });
 
 test('a package written for contract 0.2 cannot carry an offer: its sdk must reach 0.3', () => {
   const result = packageWith([{ op: 'set', path: ['sdk'], value: '^0.2.0' }]);
   assert.deepEqual(at(result, 'strings-key-unknown').sort(), [`${KEY}.body`, `${KEY}.body`, `${KEY}.title`, `${KEY}.title`]);
   assert.deepEqual(kinds(result).filter((kind) => kind !== 'strings-key-unknown'), [], 'and nothing else');
-  assert.match(result.failures[0].message, /sdk "\^0\.2\.0" is for a contract before offer text\. Set sdk to \^0\.3\.0/);
+  assert.match(result.failures[0].message, /sdk "\^0\.2\.0" is for a contract before offer text\. Set sdk to \^0\.4\.0/);
   const keys = stringKeys(applyOps(visualizer(), [{ op: 'set', path: ['sdk'], value: '^0.2.0' }]).manifest);
   assert.ok(!keys.allowed.some((key) => key.includes('.offer.')), 'stringKeys leaves the offer out too');
 });

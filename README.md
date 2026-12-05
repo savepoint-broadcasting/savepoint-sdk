@@ -4,7 +4,7 @@ The schemas and the validator for SavePoint element packages: visualizers, prese
 station can install. Anyone may build and test a package against this SDK under the Apache License 2.0. Listing or
 selling a package in the SavePoint store needs an invitation and the vendor agreement.
 
-**Status: pre-release, contract 0.3.** The contract stays at major version 0 until the store opens, and a 0.x minor
+**Status: pre-release, contract 0.4.** The contract stays at major version 0 until the store opens, and a 0.x minor
 release may break packages written for the one before. The npm package name and the command-line tool's name are not
 chosen yet, so `package.json` is marked private.
 
@@ -80,16 +80,16 @@ const forSave = validateValues(settings, values);                               
 
 `packages/validate/settings-vectors.json` holds shared cases; the SDK's tests run it, and so can a host's browser check.
 
-## What contract 0.3 checks
+## What contract 0.4 checks
 
 Beyond the schemas, which refuse every field they do not define:
 
-- **Identity.** The `sdk` range accepts `^0.3.0`, `~0.3.0` or an exact `0.3.0`. Contract 0.3 only adds, so it still
-  reads a package written for 0.2 (`^0.2.0`, `~0.2.0` or `0.2.0`; `READS_EARLIER`); such a package may not carry
-  offer text. A range for an older contract gets `sdk-older-contract`, and a range asking for a newer contract
+- **Identity.** The `sdk` range accepts `^0.4.0`, `~0.4.0` or an exact `0.4.0`. Contracts 0.3 and 0.4 only add, so it
+  still reads a package written for 0.3 or 0.2 (`^0.3.0`, `^0.2.0` and their `~` and exact forms; `READS_EARLIER`); a
+  package written for 0.2 may not carry offer text, and one written for 0.2 or 0.3 may not use extended presets. A range for an older contract gets `sdk-older-contract`, and a range asking for a newer contract
   gets the update message. Package ids are reverse-DNS in lower case, the publisher is the first two segments, and each
   element id is the package id plus one segment. Pre-release versions load in developer mode only.
-- **Format and runtime.** Contract 0.3 has one format, `butterchurn-eel`: Butterchurn 3 preset JSON whose equations
+- **Format and runtime.** Contract 0.4 has one format, `butterchurn-eel`: Butterchurn 3 preset JSON whose equations
   travel as EEL source, played by the host's `butterchurn@3` engine in WebAssembly only. It serves `visualizer` and
   `preset-pack` elements, needs WebGL 2 and runs in the studio only. The `engines` list must name exactly the engines
   the elements use. `transition` and `control` are reserved kinds.
@@ -136,16 +136,26 @@ Beyond the schemas, which refuse every field they do not define:
   } } } }
   ```
 
+## Changes in contract 0.4
+
+- Extended presets, for packages whose `sdk` range reaches 0.4: a `butterchurn-eel` preset may have from 4 to 16
+  custom shapes and from 4 to 16 custom waves, and an optional `sprites` list of at most 16. A sprite names an image
+  (`image`, a plain name), and carries numeric `baseVals`, `init_eqs_eel` and `frame_eqs_eel` source, an optional
+  `colorkey` (an RGB number from 0 to 16777215) and optional `extras`: up to 64 plain numbers or short texts from the
+  source format that the host's engine does not interpret.
+- Sprite images: a new file role, listed under an element's `provenance.sprites`, PNG or JPEG under `presets/`.
+- A package written for 0.2 or 0.3 still loads unchanged and keeps exactly 4 shapes and 4 waves with no sprites.
+
 ## Changes in contract 0.3
 
 - Offer text: an optional `offer` (`title` and `body`) per element in the strings files, for an element whose
-  watermark the store removes, with `{{minutes}}` allowed in the body alone (see "What contract 0.3 checks").
+  watermark the store removes, with `{{minutes}}` allowed in the body alone (see "What contract 0.4 checks").
 - Packages declare `^0.3.0` to carry offer text. A package written for contract 0.2 still loads unchanged, since 0.3
   only adds; one written for 0.1 is refused with `sdk-older-contract`.
 
 ## Changes in contract 0.2
 
-- The watermark mark `element-title`, for first-party elements (see "What contract 0.3 checks").
+- The watermark mark `element-title`, for first-party elements (see "What contract 0.4 checks").
 - Packages declare `^0.2.0`. A package written for contract 0.1 is refused with `sdk-older-contract`, as a 0.x minor
   may break.
 - Since SDK 0.3.1, default keys also avoid the studio's own: Ctrl S (saving the scene), M alone or with Shift, Alt or both, or with Ctrl Shift (talking while held) and the
