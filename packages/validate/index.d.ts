@@ -72,8 +72,12 @@ export interface FormatRule {
   readonly trackComponents: boolean;
 }
 
-export declare const CONTRACT_VERSION: '0.2';
-export declare const CONTRACT_SEMVER: '0.2.0';
+export declare const CONTRACT_VERSION: '0.3';
+export declare const CONTRACT_SEMVER: '0.3.0';
+/** Earlier contracts this one still reads, as semver versions (a package written for one loads unchanged). */
+export declare const READS_EARLIER: ReadonlyArray<string>;
+/** The one token a strings file may hold, and only in an element's offer.body (contract 0.3). */
+export declare const OFFER_BODY_TOKEN: '{{minutes}}';
 export declare const ERROR_KINDS: ReadonlyArray<ErrorKind>;
 export declare const LOCALES: ReadonlyArray<Locale>;
 export declare const ENGINES: Readonly<Record<string, number>>;

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:savepoint:elements:contract-0:strings",
   "title": "Element package strings file, contract 0.1",
-  "description": "strings/<locale>.json: every user-facing text of a package for one locale, nested so a key such as element.reactive.params.preset.label resolves in an i18next namespace. English (en.json) is required and must hold every key the manifest needs; other locales may hold any subset of the English keys and fall back to English. Plain text only: the validator refuses markup and interpolation.",
+  "description": "strings/<locale>.json: every user-facing text of a package for one locale, nested so a key such as element.reactive.params.preset.label resolves in an i18next namespace. English (en.json) is required and must hold every key the manifest needs; other locales may hold any subset of the English keys and fall back to English. Plain text only: the validator refuses markup and interpolation, except the token {{minutes}} in an element's offer.body.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -79,7 +79,17 @@
           "maxProperties": 64,
           "propertyNames": { "$ref": "#/$defs/id" },
           "additionalProperties": { "$ref": "#/$defs/shortText" }
-        }
+        },
+        "offer": { "$ref": "#/$defs/offerStrings" }
+      }
+    },
+    "offerStrings": {
+      "description": "Offer text (contract 0.3), for an element whose watermark applies with removedBy watermark_off: a title and a line the host shows with its own button. The host labels and points the button; a package cannot. body alone may hold the token {{minutes}}, which the host fills with the element's watermark interval in minutes. When a strings file uses offer, en.json must hold both keys.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": { "$ref": "#/$defs/shortText" },
+        "body": { "$ref": "#/$defs/longText" }
       }
     },
     "paramStrings": {

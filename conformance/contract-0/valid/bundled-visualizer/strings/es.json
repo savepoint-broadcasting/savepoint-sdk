@@ -4,7 +4,11 @@
   },
   "element": {
     "reactive": {
-      "name": "Visualizador reactivo"
+      "name": "Visualizador reactivo",
+      "offer": {
+        "title": "Consigue Example Pro",
+        "body": "Los visuales de ejemplo son gratis, con una marca cada {{minutes}} minutos. Compra Example Pro para quitarla."
+      }
     }
   }
 }

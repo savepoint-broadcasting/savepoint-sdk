@@ -225,4 +225,9 @@ export interface ElementStrings {
   groups?: Record<string, string>;
   actions?: Record<string, string>;
   presets?: Record<string, string>;
+  /**
+   * Offer text (contract 0.3), for an element whose watermark applies with removedBy watermark_off. The host shows it
+   * with its own button, which a package cannot label or point. `body` may hold OFFER_BODY_TOKEN, `{{minutes}}`.
+   */
+  offer?: { title?: string; body?: string };
 }

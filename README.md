@@ -4,7 +4,7 @@ The schemas and the validator for SavePoint element packages: visualizers, prese
 station can install. Anyone may build and test a package against this SDK under the Apache License 2.0. Listing or
 selling a package in the SavePoint store needs an invitation and the vendor agreement.
 
-**Status: pre-release, contract 0.2.** The contract stays at major version 0 until the store opens, and a 0.x minor
+**Status: pre-release, contract 0.3.** The contract stays at major version 0 until the store opens, and a 0.x minor
 release may break packages written for the one before. The npm package name and the command-line tool's name are not
 chosen yet, so `package.json` is marked private.
 
@@ -46,13 +46,13 @@ add kinds. Messages are plain English and name the field and the fix.
 
 | Option | Meaning |
 |---|---|
-| `bundled` | The package ships inside the SavePoint client. In contract 0.2 only such a package may use the `fm.savepoint` namespace. |
+| `bundled` | The package ships inside the SavePoint client. In contract 0.3 only such a package may use the `fm.savepoint` namespace. |
 | `developerMode` | Pre-release package versions are accepted. |
 | `hostEngines` | The engines the calling host ships, as `name@major`. A package naming another engine is refused with the update message. |
 
 Other exports: `validateManifest` (the manifest alone), `validateStrings`, `validateDeclaration` (one settings block),
-`validatePresetFile` (one preset), `stringKeys` (the strings keys a manifest needs), the schemas, `CONTRACT_VERSION`
-and the contract limits.
+`validatePresetFile` (one preset), `stringKeys` (the strings keys a manifest needs), the schemas, `CONTRACT_VERSION`,
+`OFFER_BODY_TOKEN` and the contract limits.
 
 ## The settings functions
 
@@ -80,14 +80,16 @@ const forSave = validateValues(settings, values);                               
 
 `packages/validate/settings-vectors.json` holds shared cases; the SDK's tests run it, and so can a host's browser check.
 
-## What contract 0.2 checks
+## What contract 0.3 checks
 
 Beyond the schemas, which refuse every field they do not define:
 
-- **Identity.** The `sdk` range accepts `^0.2.0`, `~0.2.0` or an exact `0.2.0`. A range asking for a newer contract
+- **Identity.** The `sdk` range accepts `^0.3.0`, `~0.3.0` or an exact `0.3.0`. Contract 0.3 only adds, so it still
+  reads a package written for 0.2 (`^0.2.0`, `~0.2.0` or `0.2.0`; `READS_EARLIER`); such a package may not carry
+  offer text. A range for an older contract gets `sdk-older-contract`, and a range asking for a newer contract
   gets the update message. Package ids are reverse-DNS in lower case, the publisher is the first two segments, and each
   element id is the package id plus one segment. Pre-release versions load in developer mode only.
-- **Format and runtime.** Contract 0.2 has one format, `butterchurn-eel`: Butterchurn 3 preset JSON whose equations
+- **Format and runtime.** Contract 0.3 has one format, `butterchurn-eel`: Butterchurn 3 preset JSON whose equations
   travel as EEL source, played by the host's `butterchurn@3` engine in WebAssembly only. It serves `visualizer` and
   `preset-pack` elements, needs WebGL 2 and runs in the studio only. The `engines` list must name exactly the engines
   the elements use. `transition` and `control` are reserved kinds.
@@ -116,11 +118,34 @@ Beyond the schemas, which refuse every field they do not define:
   shader source. A preset carrying JavaScript equations, or asking for JavaScript, is refused.
 - **Strings.** `strings/en.json` is required and holds every key the manifest needs. Other locales (`es`, `de`, `pt`,
   `fr`, `hi`, `he`, `ja`, `ko`) may hold any subset of the English keys and fall back to English. Markup and
-  interpolation are refused.
+  interpolation are refused, with the one exception below.
+- **Offer text: the host shows it with its own button; a package cannot label or point the button.** An element whose
+  watermark applies with `removedBy: "watermark_off"` may carry `element.<local>.offer` in its strings files: a
+  `title` (1 to 120 characters) and a `body` (1 to 2000). The host draws the title and the body above a button whose
+  label and destination are the host's own; the offer has no other field, so it names no button, link or price. The
+  body alone may hold the token `{{minutes}}` (`OFFER_BODY_TOKEN`), written exactly so and any number of times, which
+  the host fills with the element's watermark interval in minutes. Any other interpolation is refused in the body, and
+  the token is refused everywhere else. When a strings file uses `offer`, `en.json` holds both keys; other locales may
+  hold either and fall back to English. An element without such a watermark takes no offer, and neither does a
+  package whose `sdk` range is for contract 0.2.
+
+  ```json
+  { "element": { "glow": { "offer": {
+    "title": "Get Example Pro",
+    "body": "Example is free to use with a mark shown every {{minutes}} minutes. Buy Example Pro to remove it."
+  } } } }
+  ```
+
+## Changes in contract 0.3
+
+- Offer text: an optional `offer` (`title` and `body`) per element in the strings files, for an element whose
+  watermark the store removes, with `{{minutes}}` allowed in the body alone (see "What contract 0.3 checks").
+- Packages declare `^0.3.0` to carry offer text. A package written for contract 0.2 still loads unchanged, since 0.3
+  only adds; one written for 0.1 is refused with `sdk-older-contract`.
 
 ## Changes in contract 0.2
 
-- The watermark mark `element-title`, for first-party elements (see "What contract 0.2 checks").
+- The watermark mark `element-title`, for first-party elements (see "What contract 0.3 checks").
 - Packages declare `^0.2.0`. A package written for contract 0.1 is refused with `sdk-older-contract`, as a 0.x minor
   may break.
 - Since SDK 0.3.1, default keys also avoid the studio's own: Ctrl S (saving the scene), M alone or with Shift, Alt or both, or with Ctrl Shift (talking while held) and the

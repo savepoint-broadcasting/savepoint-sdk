@@ -4,9 +4,9 @@
  * package version, the reserved first-party namespace, the publisher, element id prefixes and the engines list.
  */
 
-import { CONTRACT_SEMVER, CONTRACT_VERSION, ENGINES, FIRST_PARTY_NAMESPACE } from './contract.js';
+import { CONTRACT_SEMVER, CONTRACT_VERSION, ENGINES, FIRST_PARTY_NAMESPACE, READS_EARLIER } from './contract.js';
 import { failure, joinPath } from './failures.js';
-import { parseRange, parseVersion, placeInRange } from './semver.js';
+import { compareVersions, parseRange, parseVersion, placeInRange } from './semver.js';
 
 const UPDATE_MESSAGE = 'This element needs a newer SavePoint. Update SavePoint to install it.';
 
@@ -34,11 +34,25 @@ function checkSdkRange(sdk) {
   const out = [];
   const place = placeInRange(parseVersion(CONTRACT_SEMVER), range);
   if (place === 'below') out.push(failure('sdk-newer-contract', 'sdk', `sdk "${sdk}" asks for a contract newer than ${CONTRACT_VERSION}. ${UPDATE_MESSAGE}`));
-  if (place === 'above') {
+  // A range for an earlier contract this one still reads loads unchanged (READS_EARLIER).
+  const readable = READS_EARLIER.some((version) => placeInRange(parseVersion(version), range) === 'inside');
+  if (place === 'above' && !readable) {
     out.push(failure('sdk-older-contract', 'sdk',
       `sdk "${sdk}" was written for an older contract than ${CONTRACT_VERSION}. Ask the publisher for an update built for contract ${CONTRACT_VERSION}.`));
   }
   return out;
+}
+
+/**
+ * Whether a manifest's `sdk` range reaches the contract `since`, so the package may use what that contract added. An
+ * unreadable range answers true, since checkSdkRange already refuses it.
+ * @param {string} sdk
+ * @param {string} since a contract as a semver version, such as OFFER_SINCE
+ * @returns {boolean}
+ */
+export function sdkReaches(sdk, since) {
+  const range = parseRange(sdk);
+  return !range || compareVersions(range.upper, parseVersion(since)) > 0;
 }
 
 function checkVersion(version, { developerMode }) {

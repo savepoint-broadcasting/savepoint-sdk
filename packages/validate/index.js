@@ -1,6 +1,6 @@
 /**
  * @module savepoint-sdk/validate
- * The SavePoint element package validator for SDK contract 0.2.
+ * The SavePoint element package validator for SDK contract 0.3.
  *
  * Pure: it reads no file, opens no connection, logs nothing and keeps no state between calls. The caller hands it
  * a manifest object and, for a whole package, a listing of the package's files with their content; it returns
@@ -17,7 +17,7 @@
  * never refuses a package on it.
  */
 
-import { CONTRACT_SEMVER, CONTRACT_VERSION, ENGINES, FORMATS, LIMITS, LOCALES } from './contract.js';
+import { CONTRACT_SEMVER, CONTRACT_VERSION, ENGINES, FORMATS, LIMITS, LOCALES, OFFER_BODY_TOKEN, READS_EARLIER } from './contract.js';
 import { ERROR_KINDS, failure, result, where } from './failures.js';
 import { checkIdentity } from './rules-identity.js';
 import { checkElements } from './rules-runtime.js';
@@ -32,7 +32,7 @@ import { MANIFEST_SCHEMA, PARAMETERS_SCHEMA, STRINGS_SCHEMA } from './schemas.ge
 export { decimalsOf, evaluateCondition, fieldStates, FINDING_REASONS, migrateSettings, resolveSettings, validateValues } from './settings.js';
 export { checkNames, NAMES_V0 } from './names.js';
 
-export { CONTRACT_SEMVER, CONTRACT_VERSION, ENGINES, ERROR_KINDS, FORMATS, LIMITS, LOCALES };
+export { CONTRACT_SEMVER, CONTRACT_VERSION, ENGINES, ERROR_KINDS, FORMATS, LIMITS, LOCALES, OFFER_BODY_TOKEN, READS_EARLIER };
 export { MANIFEST_SCHEMA, PARAMETERS_SCHEMA, STRINGS_SCHEMA, STRINGS_SCHEMA_ID };
 
 /** The `$id` of the manifest schema. */
@@ -47,7 +47,7 @@ const OPTION_NAMES = ['bundled', 'developerMode', 'hostEngines'];
 /**
  * @typedef {object} ValidateOptions
  * @property {boolean} [bundled] the package ships inside the SavePoint client (the bundled root); only such a
- *   package may use the fm.savepoint namespace in contract 0.2
+ *   package may use the fm.savepoint namespace in contract 0.3
  * @property {boolean} [developerMode] accept pre-release package versions
  * @property {string[]} [hostEngines] the engines the calling host ships, as name@major; when given, a package
  *   naming another engine is refused with the update message

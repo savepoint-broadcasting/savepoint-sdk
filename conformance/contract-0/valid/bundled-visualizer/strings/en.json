@@ -31,7 +31,11 @@
         "hold": "Hold",
         "reset_motion": "Reset motion"
       },
-      "presets": { "slow": "Slow" }
+      "presets": { "slow": "Slow" },
+      "offer": {
+        "title": "Get Example Pro",
+        "body": "Example visuals are free to use with a mark shown every {{minutes}} minutes. Buy Example Pro to remove the mark."
+      }
     }
   }
 }

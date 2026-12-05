@@ -5,8 +5,14 @@
 
 export declare const CONTRACT_VERSION: string;
 export declare const CONTRACT_SEMVER: string;
+/** Earlier contracts this one still reads, as semver versions (a package written for one loads unchanged). */
+export declare const READS_EARLIER: readonly string[];
+/** The contract that added offer text; a package's sdk range must reach it for its strings to carry an offer. */
+export declare const OFFER_SINCE: string;
 export declare const FIRST_PARTY_NAMESPACE: string;
 export declare const BUILT_IN_MARKS: readonly string[];
+/** The one token a strings file may hold, and only in an element's offer.body (contract 0.3). */
+export declare const OFFER_BODY_TOKEN: '{{minutes}}';
 export declare const LOCALES: readonly string[];
 export declare const RESERVED_KINDS: readonly string[];
 export declare const LIBRARY_KINDS: Readonly<Record<string, string>>;
