@@ -1,6 +1,6 @@
 /**
  * @module contract
- * The contract constants of SDK contract 0.4: the version, the closed lists and the limits.
+ * The contract constants of SDK contract 0.5: the version, the closed lists and the limits.
  *
  * These are fixed in code on purpose. Vendors' tools, the store's intake and every host run the same validator
  * release, so a limit that one party could tune would let a package pass in one place and fail in another. A value
@@ -8,17 +8,17 @@
  */
 
 /** The contract this validator implements, as MAJOR.MINOR. */
-export const CONTRACT_VERSION = '0.4';
+export const CONTRACT_VERSION = '0.5';
 
 /** The same contract as a semver version, which the manifest's `sdk` range is tested against. */
-export const CONTRACT_SEMVER = '0.4.0';
+export const CONTRACT_SEMVER = '0.5.0';
 
 /**
- * Earlier contracts this one still reads, as semver versions. Contracts 0.3 and 0.4 only add (offer text; extended
- * presets), so a package written for 0.2 or 0.3 loads unchanged; it may use nothing a later contract added
- * (`OFFER_SINCE`, `EXTENDED_PRESETS_SINCE`).
+ * Earlier contracts this one still reads, as semver versions. Contracts 0.3 to 0.5 only add (offer text; extended
+ * presets; double presets), so a package written for 0.2, 0.3 or 0.4 loads unchanged; it may use nothing a later contract
+ * added (`OFFER_SINCE`, `EXTENDED_PRESETS_SINCE`, `DOUBLE_PRESETS_SINCE`).
  */
-export const READS_EARLIER = Object.freeze(['0.3.0', '0.2.0']);
+export const READS_EARLIER = Object.freeze(['0.4.0', '0.3.0', '0.2.0']);
 
 /** The contract that added offer text: a package's `sdk` range must reach it for its strings to carry an offer. */
 export const OFFER_SINCE = '0.3.0';
@@ -28,6 +28,21 @@ export const OFFER_SINCE = '0.3.0';
  * `sdk` range must reach it for its presets to use either.
  */
 export const EXTENDED_PRESETS_SINCE = '0.4.0';
+
+/**
+ * The contract that added double presets: two presets in one file, mixed for as long as they show. A package's `sdk`
+ * range must reach it for a preset file to hold one.
+ */
+export const DOUBLE_PRESETS_SINCE = '0.5.0';
+
+/**
+ * How a double preset divides the picture between its two presets: `uniform` mixes them evenly over all of it, and every
+ * other pattern gives each preset its own area, through a soft edge. A host's engine draws each of them.
+ */
+export const DOUBLE_PATTERNS = Object.freeze([
+  'uniform', 'wipe', 'plasma', 'circle', 'plasma-2', 'plasma-3', 'square', 'triangle', 'star', 'rings',
+  'spiral', 'spiral-2', 'spiral-3', 'horizontal', 'vertical', 'curtain', 'stripes', 'arrow', 'corner', 'patches',
+]);
 
 /** The publisher namespace reserved for packages SavePoint itself ships. */
 export const FIRST_PARTY_NAMESPACE = 'fm.savepoint';

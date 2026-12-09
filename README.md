@@ -4,7 +4,7 @@ The schemas and the validator for SavePoint element packages: visualizers, prese
 station can install. Anyone may build and test a package against this SDK under the Apache License 2.0. Listing or
 selling a package in the SavePoint store needs an invitation and the vendor agreement.
 
-**Status: pre-release, contract 0.4.** The contract stays at major version 0 until the store opens, and a 0.x minor
+**Status: pre-release, contract 0.5.** The contract stays at major version 0 until the store opens, and a 0.x minor
 release may break packages written for the one before. The npm package name and the command-line tool's name are not
 chosen yet, so `package.json` is marked private.
 
@@ -80,16 +80,17 @@ const forSave = validateValues(settings, values);                               
 
 `packages/validate/settings-vectors.json` holds shared cases; the SDK's tests run it, and so can a host's browser check.
 
-## What contract 0.4 checks
+## What contract 0.5 checks
 
 Beyond the schemas, which refuse every field they do not define:
 
-- **Identity.** The `sdk` range accepts `^0.4.0`, `~0.4.0` or an exact `0.4.0`. Contracts 0.3 and 0.4 only add, so it
-  still reads a package written for 0.3 or 0.2 (`^0.3.0`, `^0.2.0` and their `~` and exact forms; `READS_EARLIER`); a
-  package written for 0.2 may not carry offer text, and one written for 0.2 or 0.3 may not use extended presets. A range for an older contract gets `sdk-older-contract`, and a range asking for a newer contract
-  gets the update message. Package ids are reverse-DNS in lower case, the publisher is the first two segments, and each
+- **Identity.** The `sdk` range accepts `^0.5.0`, `~0.5.0` or an exact `0.5.0`. Contracts 0.3 to 0.5 only add, so it
+  still reads a package written for 0.4, 0.3 or 0.2 (`^0.4.0`, `^0.3.0`, `^0.2.0` and their `~` and exact forms;
+  `READS_EARLIER`). A package written for 0.2 may not carry offer text, one written for 0.2 or 0.3 may not use extended
+  presets, and one written before 0.5 may not hold a double preset. A range for an older contract gets
+  `sdk-older-contract`, and a range asking for a newer contract gets the update message. Package ids are reverse-DNS in lower case, the publisher is the first two segments, and each
   element id is the package id plus one segment. Pre-release versions load in developer mode only.
-- **Format and runtime.** Contract 0.4 has one format, `butterchurn-eel`: Butterchurn 3 preset JSON whose equations
+- **Format and runtime.** Contract 0.5 has one format, `butterchurn-eel`: Butterchurn 3 preset JSON whose equations
   travel as EEL source, played by the host's `butterchurn@3` engine in WebAssembly only. It serves `visualizer` and
   `preset-pack` elements, needs WebGL 2 and runs in the studio only. The `engines` list must name exactly the engines
   the elements use. `transition` and `control` are reserved kinds.
@@ -115,7 +116,8 @@ Beyond the schemas, which refuse every field they do not define:
   they appear. Each file's content must match its extension, the icon is a 256 by 256 PNG, and file, package and image
   sizes have fixed limits. A JSON file may not repeat a key within one object or nest deeper than 64 levels.
 - **Presets.** A preset file must be butterchurn-eel JSON: four shapes, four waves, numeric base values and EEL and
-  shader source. A preset carrying JavaScript equations, or asking for JavaScript, is refused.
+  shader source. Extended presets (contract 0.4) and double presets (contract 0.5) add to that; see below. A preset
+  carrying JavaScript equations, or asking for JavaScript, is refused.
 - **Strings.** `strings/en.json` is required and holds every key the manifest needs. Other locales (`es`, `de`, `pt`,
   `fr`, `hi`, `he`, `ja`, `ko`) may hold any subset of the English keys and fall back to English. Markup and
   interpolation are refused, with the one exception below.
@@ -136,6 +138,24 @@ Beyond the schemas, which refuse every field they do not define:
   } } } }
   ```
 
+## Changes in contract 0.5
+
+- Double presets, for packages whose `sdk` range reaches 0.5: a preset file may hold two whole presets that the host's
+  engine mixes for as long as they show.
+
+  ```json
+  { "double": { "pattern": "circle", "progress": 0.45, "direction": -1, "random": [0.58, 0.34, 0.94, 0.29, 0.53] },
+    "presets": [{ "version": 2, "...": "the first preset" }, { "version": 2, "...": "the second preset" }] }
+  ```
+
+  `pattern` says how the two divide the picture and is one of `DOUBLE_PATTERNS`; `uniform` mixes them evenly everywhere.
+  `progress` is how far the mix stands, from 0 (the first preset alone) to 1 (the second alone). `direction` is 1 or -1
+  and says which side of the pattern the second preset takes. `random` holds five numbers from 0 to 1 that the pattern
+  takes its details from, such as an angle or the softness of its edge, so a double looks the same every time.
+- Each of the two is a complete preset and follows every rule a lone one does. Neither may be a double itself or carry
+  sprites, and the file's size limit covers both together.
+- A package written for 0.2, 0.3 or 0.4 still loads unchanged.
+
 ## Changes in contract 0.4
 
 - Extended presets, for packages whose `sdk` range reaches 0.4: a `butterchurn-eel` preset may have from 4 to 16
@@ -149,13 +169,13 @@ Beyond the schemas, which refuse every field they do not define:
 ## Changes in contract 0.3
 
 - Offer text: an optional `offer` (`title` and `body`) per element in the strings files, for an element whose
-  watermark the store removes, with `{{minutes}}` allowed in the body alone (see "What contract 0.4 checks").
+  watermark the store removes, with `{{minutes}}` allowed in the body alone (see "What contract 0.5 checks").
 - Packages declare `^0.3.0` to carry offer text. A package written for contract 0.2 still loads unchanged, since 0.3
   only adds; one written for 0.1 is refused with `sdk-older-contract`.
 
 ## Changes in contract 0.2
 
-- The watermark mark `element-title`, for first-party elements (see "What contract 0.4 checks").
+- The watermark mark `element-title`, for first-party elements (see "What contract 0.5 checks").
 - Packages declare `^0.2.0`. A package written for contract 0.1 is refused with `sdk-older-contract`, as a 0.x minor
   may break.
 - Since SDK 0.3.1, default keys also avoid the studio's own: Ctrl S (saving the scene), M alone or with Shift, Alt or both, or with Ctrl Shift (talking while held) and the

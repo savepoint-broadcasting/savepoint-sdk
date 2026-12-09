@@ -6,7 +6,7 @@
  * executables and nested archives are refused wherever they appear.
  */
 
-import { BUILT_IN_MARKS, EXTENDED_PRESETS_SINCE, FORMATS, LIMITS, LOCALES, REFUSED_EXTENSIONS, ROLE_EXTENSIONS, ROLE_FOLDERS } from './contract.js';
+import { BUILT_IN_MARKS, DOUBLE_PRESETS_SINCE, EXTENDED_PRESETS_SINCE, FORMATS, LIMITS, LOCALES, REFUSED_EXTENSIONS, ROLE_EXTENSIONS, ROLE_FOLDERS } from './contract.js';
 import { failure, joinPath, subPath } from './failures.js';
 import { readImageInfo } from './image-info.js';
 import { parseJsonText } from './json-text.js';
@@ -214,7 +214,10 @@ function checkContent(path, extension, bytes, roles, manifest, strings) {
   const decoded = decodeText(bytes);
   if (decoded.problem) return [failure('file-content-mismatch', '', `"${path}" ${decoded.problem}.`, path)];
   if (roles.has('preset') || (roles.has('main') && isPresetMain(manifest, path))) {
-    return checkPreset(decoded.text, path, { extended: sdkReaches(manifest.sdk, EXTENDED_PRESETS_SINCE) });
+    return checkPreset(decoded.text, path, {
+      extended: sdkReaches(manifest.sdk, EXTENDED_PRESETS_SINCE),
+      doubles: sdkReaches(manifest.sdk, DOUBLE_PRESETS_SINCE),
+    });
   }
   if (extension !== '.json') return [];
   const { value, problem } = parseJsonText(decoded.text);

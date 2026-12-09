@@ -10,6 +10,9 @@ export declare const READS_EARLIER: readonly string[];
 /** The contract that added offer text; a package's sdk range must reach it for its strings to carry an offer. */
 export declare const OFFER_SINCE: string;
 export declare const EXTENDED_PRESETS_SINCE: string;
+/** The contract that added double presets, and the patterns one may name. */
+export declare const DOUBLE_PRESETS_SINCE: string;
+export declare const DOUBLE_PATTERNS: readonly string[];
 export declare const FIRST_PARTY_NAMESPACE: string;
 export declare const BUILT_IN_MARKS: readonly string[];
 /** The one token a strings file may hold, and only in an element's offer.body (contract 0.3). */

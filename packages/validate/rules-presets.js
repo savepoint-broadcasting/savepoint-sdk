@@ -9,9 +9,14 @@
  * optional `sprites` list. A sprite names an image the package lists under `provenance.sprites`, and carries base
  * values, init and per-frame EEL code, an optional colour key, and optional `extras`: plain values from the source
  * format that the engine does not interpret.
+ *
+ * Contract 0.5 adds double presets, for packages whose `sdk` range reaches it: `{ double, presets }`, where `presets` holds
+ * two whole presets and `double` says how the engine mixes them for as long as they show: a pattern, how far the mix stands
+ * from the first preset (0) to the second (1), which side of the pattern the second takes, and five numbers the pattern
+ * draws its details from. Neither of the two may itself be a double or carry sprites.
  */
 
-import { LIMITS } from './contract.js';
+import { DOUBLE_PATTERNS, LIMITS } from './contract.js';
 import { failure } from './failures.js';
 import { parseJsonText } from './json-text.js';
 import { isPlainObject } from './schema-check.js';
@@ -27,6 +32,9 @@ const SPRITE_FIELDS = ['image', 'baseVals', 'init_eqs_eel', 'frame_eqs_eel'];
 const OPTIONAL_SPRITE_FIELDS = ['colorkey', 'extras'];
 const SPRITE_IMAGE_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
 const EXTRA_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
+const DOUBLE_FIELDS = ['double', 'presets'];
+const MIX_FIELDS = ['pattern', 'progress', 'direction', 'random'];
+const RANDOM_COUNT = 5;
 const BASE_COUNT = 4;
 const EXTENDED_COUNT = 16;
 const MAX_SPRITES = 16;
@@ -40,15 +48,54 @@ const MAX_REPORTED = 10;
  * Check one preset file's content.
  * @param {string|Uint8Array|object} content the file's text or bytes, or an already parsed object
  * @param {string} file the file's path in the package, used in messages
- * @param {{ extended?: boolean }} [options] `extended`: the package's sdk range reaches contract 0.4, so its presets may
- *   have up to 16 shapes and waves and carry sprites (default true: a lone preset is checked against this contract)
+ * @param {{ extended?: boolean, doubles?: boolean }} [options] `extended`: the package's sdk range reaches contract 0.4,
+ *   so its presets may have up to 16 shapes and waves and carry sprites; `doubles`: it reaches contract 0.5, so a file may
+ *   hold a double preset (both default to true: a lone preset is checked against this contract)
  * @returns {object[]} failures
  */
-export function checkPreset(content, file, { extended = true } = {}) {
+export function checkPreset(content, file, { extended = true, doubles = true } = {}) {
   const parsed = parse(content, file);
   if (parsed.failures) return parsed.failures;
   const preset = parsed.value;
   if (!isPlainObject(preset)) return [bad(file, 'is not a JSON object')];
+  return Object.hasOwn(preset, 'double') ? checkDouble(preset, file, { extended, doubles }) : checkSingle(preset, file, { extended });
+}
+
+function checkDouble(preset, file, { extended, doubles }) {
+  if (!doubles) return [bad(file, 'is a double preset, which needs a package that declares contract 0.5 or later')];
+  const out = [];
+  for (const key of Object.keys(preset)) {
+    if (!DOUBLE_FIELDS.includes(key)) out.push(bad(file, `has the field "${key}", which a double preset does not define`));
+  }
+  out.push(...mix(preset.double, file));
+  if (!Array.isArray(preset.presets) || preset.presets.length !== 2) return [...out, bad(file, 'is a double preset that does not hold exactly two presets')];
+  preset.presets.forEach((half, i) => {
+    const at = `${file}, preset ${i + 1},`;
+    if (!isPlainObject(half)) out.push(bad(at, 'is not an object', file));
+    else if (Object.hasOwn(half, 'double')) out.push(bad(at, 'is itself a double preset', file));
+    else if (Object.hasOwn(half, 'sprites')) out.push(bad(at, 'has sprites, which a double preset may not carry', file));
+    else out.push(...checkSingle(half, at, { extended }).map((f) => ({ ...f, file })));
+  });
+  return out.slice(0, MAX_REPORTED);
+}
+
+function mix(double, file) {
+  if (!isPlainObject(double)) return [bad(file, 'has a "double" that is not an object')];
+  const out = [];
+  for (const key of Object.keys(double)) {
+    if (!MIX_FIELDS.includes(key)) out.push(bad(file, `has the field "double.${key}", which a double preset does not define`));
+  }
+  const share = (n) => typeof n === 'number' && n >= 0 && n <= 1;
+  if (!DOUBLE_PATTERNS.includes(double.pattern)) out.push(bad(file, `has a double.pattern that is not one of ${DOUBLE_PATTERNS.join(', ')}`));
+  if (!share(double.progress)) out.push(bad(file, 'has a double.progress that is not a number from 0 to 1'));
+  if (double.direction !== 1 && double.direction !== -1) out.push(bad(file, 'has a double.direction other than 1 or -1'));
+  if (!Array.isArray(double.random) || double.random.length !== RANDOM_COUNT || !double.random.every(share)) {
+    out.push(bad(file, `has a double.random that is not a list of ${RANDOM_COUNT} numbers from 0 to 1`));
+  }
+  return out;
+}
+
+function checkSingle(preset, file, { extended }) {
   const javascript = javascriptFields(preset);
   if (javascript.length) {
     const shown = javascript.slice(0, 4).join(', ');
@@ -194,6 +241,6 @@ function extras(values, where, file) {
   return [];
 }
 
-function bad(file, reason) {
-  return failure('preset-format-invalid', '', `${file} ${reason}.`, file);
+function bad(named, reason, file = named) {
+  return failure('preset-format-invalid', '', `${named} ${reason}.`, file);
 }
