@@ -134,6 +134,12 @@ export const SETTINGS_RECORD_MAX_BYTES = 16 * 1024;
 /** The longest value a string parameter may hold, the studio's text limit. */
 export const STRING_VALUE_MAX_LENGTH = 2000;
 
+/** How many presets one layer may give an opacity of their own. */
+export const PRESET_OPACITY_MAX_PRESETS = 500;
+
+/** The longest preset id a saved layer may name: the preset pack's element id, a slash and the preset's own id. */
+export const PRESET_ID_MAX_LENGTH = 200;
+
 /** How deeply conditions may nest. */
 export const CONDITION_MAX_DEPTH = 4;
 

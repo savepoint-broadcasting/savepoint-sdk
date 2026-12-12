@@ -28,6 +28,8 @@ export declare const TYPE_FIELDS: Readonly<Record<string, readonly string[]>>;
 export declare const RESERVED_FLAGS: readonly string[];
 export declare const SETTINGS_RECORD_MAX_BYTES: number;
 export declare const STRING_VALUE_MAX_LENGTH: number;
+export declare const PRESET_OPACITY_MAX_PRESETS: number;
+export declare const PRESET_ID_MAX_LENGTH: number;
 export declare const CONDITION_MAX_DEPTH: number;
 export declare const LIMITS: Readonly<{
   maxFiles: number;

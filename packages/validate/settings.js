@@ -15,7 +15,9 @@
  * - `filled`: an id the record did not hold, filled with its default (normal for a parameter added later).
  */
 
-import { SETTINGS_RECORD_MAX_BYTES, STRING_VALUE_MAX_LENGTH } from './contract.js';
+import {
+  PRESET_ID_MAX_LENGTH, PRESET_OPACITY_MAX_PRESETS, SETTINGS_RECORD_MAX_BYTES, STRING_VALUE_MAX_LENGTH,
+} from './contract.js';
 import { valueProblem } from './values.js';
 
 /** Every finding reason, in a fixed order. A reason keeps its meaning once published. */
@@ -264,4 +266,37 @@ export function validateValues(settings, config) {
   const bytes = new TextEncoder().encode(JSON.stringify(cleaned)).length;
   const oversized = bytes > SETTINGS_RECORD_MAX_BYTES;
   return { ok: !oversized, config: cleaned, findings, oversized, bytes };
+}
+
+// eslint-disable-next-line no-control-regex
+const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/;
+
+const isPresetId = (id) => id.length > 0 && id.length <= PRESET_ID_MAX_LENGTH && !CONTROL_CHARACTERS.test(id);
+
+/**
+ * Clean the opacities a layer keeps for single presets, before a host saves them. The map stands beside `config` in the
+ * layer's record as `presetOpacity`: a preset's qualified id (`<pack element id>/<preset id>`) to a whole number from 0
+ * to 100. While that preset shows, its opacity replaces the layer's own; a preset the map leaves out uses the layer's.
+ *
+ * Only the shape of an id is checked: presets come from packs, and a layer keeps its values while a pack is away.
+ * An opacity is rounded and kept within 0 to 100 (`clamped`). An entry that is not a number, or whose id is malformed,
+ * is left out, so that preset uses the layer's opacity again (`replaced`, `to: null`).
+ * @param {unknown} saved the map about to be saved, or undefined for a layer without one
+ * @returns {{ok: boolean, presetOpacity: Record<string, number>, findings: Array<object>, tooMany: boolean}} `ok` is
+ *   false only when the map names more than 500 presets
+ */
+export function cleanPresetOpacity(saved) {
+  const kept = [];
+  const findings = [];
+  for (const [id, value] of Object.entries(isPlainObject(saved) ? saved : {})) {
+    if (!isPresetId(id) || typeof value !== 'number' || !Number.isFinite(value)) {
+      findings.push(finding(id, 'replaced', value, null));
+      continue;
+    }
+    const opacity = Math.min(Math.max(Math.round(value), 0), 100);
+    if (opacity !== value) findings.push(finding(id, 'clamped', value, opacity));
+    kept.push([id, opacity]);
+  }
+  const tooMany = kept.length > PRESET_OPACITY_MAX_PRESETS;
+  return { ok: !tooMany, presetOpacity: Object.fromEntries(kept), findings, tooMany };
 }

@@ -78,6 +78,22 @@ const forSave = validateValues(settings, values);                               
   its default.
 - `evaluateCondition` and `decimalsOf` are exported for hosts that draw readouts.
 
+### An opacity kept for one preset
+
+A layer that plays presets may keep an opacity for some of them. It is a host field of the layer's record, beside
+`config`, so an element declares nothing for it and receives nothing: the host draws the layer at that opacity while the
+preset shows, and at the layer's own opacity for every preset the map leaves out.
+
+```js
+import { cleanPresetOpacity } from './packages/validate/index.js';
+
+const { ok, presetOpacity } = cleanPresetOpacity(layer.presetOpacity); // { 'com.example.pack.main/aurora': 40 }
+```
+
+A key is the preset's qualified id, `<pack element id>/<preset id>`, of at most 200 characters. A value is a whole number
+from 0 to 100; others are rounded and kept within it, and an entry that is not a number is left out. One layer may name up
+to 500 presets, and `ok` is false only past that. An id no installed pack holds is kept, because the pack may come back.
+
 `packages/validate/settings-vectors.json` holds shared cases; the SDK's tests run it, and so can a host's browser check.
 
 ## What contract 0.5 checks

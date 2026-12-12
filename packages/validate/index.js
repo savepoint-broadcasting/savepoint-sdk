@@ -29,7 +29,9 @@ import { checkStrings, expectedKeys, STRINGS_SCHEMA_ID } from './rules-strings.j
 import { createSchemaChecker, findNonJson } from './schema-check.js';
 import { MANIFEST_SCHEMA, PARAMETERS_SCHEMA, STRINGS_SCHEMA } from './schemas.generated.js';
 
-export { decimalsOf, evaluateCondition, fieldStates, FINDING_REASONS, migrateSettings, resolveSettings, validateValues } from './settings.js';
+export {
+  cleanPresetOpacity, decimalsOf, evaluateCondition, fieldStates, FINDING_REASONS, migrateSettings, resolveSettings, validateValues,
+} from './settings.js';
 export { checkNames, NAMES_V0 } from './names.js';
 
 export { CONTRACT_SEMVER, CONTRACT_VERSION, ENGINES, ERROR_KINDS, FORMATS, LIMITS, LOCALES, OFFER_BODY_TOKEN, READS_EARLIER };

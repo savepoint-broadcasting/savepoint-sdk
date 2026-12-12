@@ -47,3 +47,11 @@ export declare function validateValues(
 
 /** The decimals the given numbers need, at most 12, so a 0.1 step reads 1.7. */
 export declare function decimalsOf(...numbers: number[]): number;
+
+/**
+ * The opacities a layer keeps for single presets (`presetOpacity`, beside `config`), cleaned for saving: qualified preset id
+ * to a whole number from 0 to 100. `ok` is false only when it names more than 500 presets.
+ */
+export declare function cleanPresetOpacity(
+  saved: Record<string, unknown> | unknown,
+): { ok: boolean; presetOpacity: Record<string, number>; findings: SettingsFinding[]; tooMany: boolean };
