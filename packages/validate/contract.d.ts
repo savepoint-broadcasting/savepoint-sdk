@@ -13,6 +13,16 @@ export declare const EXTENDED_PRESETS_SINCE: string;
 /** The contract that added double presets, and the patterns one may name. */
 export declare const DOUBLE_PRESETS_SINCE: string;
 export declare const DOUBLE_PATTERNS: readonly string[];
+/** The contract that added watermark.title, and its limits in characters and seconds. */
+export declare const WATERMARK_TITLE_SINCE: string;
+export declare const WATERMARK_TITLE_LIMITS: Readonly<{
+  maxTextLength: number;
+  maxFirstDelaySeconds: number;
+  minIntervalSeconds: number;
+  maxIntervalSeconds: number;
+}>;
+/** The .element archive: its extension, the checksums file at its root and the hash it uses (contract 0.6). */
+export declare const ARCHIVE: Readonly<{ extension: string; checksums: string; algorithm: string }>;
 export declare const FIRST_PARTY_NAMESPACE: string;
 export declare const BUILT_IN_MARKS: readonly string[];
 /** The one token a strings file may hold, and only in an element's offer.body (contract 0.3). */

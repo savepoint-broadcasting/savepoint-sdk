@@ -17,7 +17,9 @@
  * never refuses a package on it.
  */
 
-import { CONTRACT_SEMVER, CONTRACT_VERSION, ENGINES, FORMATS, LIMITS, LOCALES, OFFER_BODY_TOKEN, READS_EARLIER } from './contract.js';
+import {
+  ARCHIVE, CONTRACT_SEMVER, CONTRACT_VERSION, ENGINES, FORMATS, LIMITS, LOCALES, OFFER_BODY_TOKEN, READS_EARLIER, WATERMARK_TITLE_LIMITS,
+} from './contract.js';
 import { ERROR_KINDS, failure, result, where } from './failures.js';
 import { checkIdentity } from './rules-identity.js';
 import { checkElements } from './rules-runtime.js';
@@ -34,7 +36,9 @@ export {
 } from './settings.js';
 export { checkNames, NAMES_V0 } from './names.js';
 
-export { CONTRACT_SEMVER, CONTRACT_VERSION, ENGINES, ERROR_KINDS, FORMATS, LIMITS, LOCALES, OFFER_BODY_TOKEN, READS_EARLIER };
+export {
+  ARCHIVE, CONTRACT_SEMVER, CONTRACT_VERSION, ENGINES, ERROR_KINDS, FORMATS, LIMITS, LOCALES, OFFER_BODY_TOKEN, READS_EARLIER, WATERMARK_TITLE_LIMITS,
+};
 export { MANIFEST_SCHEMA, PARAMETERS_SCHEMA, STRINGS_SCHEMA, STRINGS_SCHEMA_ID };
 
 /** The `$id` of the manifest schema. */
@@ -44,25 +48,28 @@ export const MANIFEST_SCHEMA_ID = 'urn:savepoint:elements:contract-0:manifest';
 export const PARAMETERS_SCHEMA_ID = 'urn:savepoint:elements:contract-0:parameters';
 
 const checkSchema = createSchemaChecker([MANIFEST_SCHEMA, PARAMETERS_SCHEMA, STRINGS_SCHEMA]);
-const OPTION_NAMES = ['bundled', 'developerMode', 'hostEngines'];
+const OPTION_NAMES = ['bundled', 'signed', 'developerMode', 'hostEngines'];
 
 /**
  * @typedef {object} ValidateOptions
- * @property {boolean} [bundled] the package ships inside the SavePoint client (the bundled root); only such a
- *   package may use the fm.savepoint namespace in contract 0.3
+ * @property {boolean} [bundled] the package ships inside the SavePoint client (the bundled root)
+ * @property {boolean} [signed] the package came in an archive whose release record carries SavePoint's signature, which
+ *   the host checked with a key it ships before opening the archive (contract 0.6). Only a bundled or signed package
+ *   may use the fm.savepoint namespace.
  * @property {boolean} [developerMode] accept pre-release package versions
  * @property {string[]} [hostEngines] the engines the calling host ships, as name@major; when given, a package
  *   naming another engine is refused with the update message
  */
 
 function readOptions(options) {
-  if (options === undefined) return { bundled: false, developerMode: false, hostEngines: undefined };
+  if (options === undefined) return { bundled: false, signed: false, developerMode: false, hostEngines: undefined };
   if (options === null || typeof options !== 'object') throw new TypeError('Validator options must be an object.');
   const unknown = Object.keys(options).filter((key) => !OPTION_NAMES.includes(key));
   if (unknown.length) throw new TypeError(`Unknown validator option: ${unknown.join(', ')}`);
   if (options.hostEngines !== undefined && !Array.isArray(options.hostEngines)) throw new TypeError('hostEngines must be a list.');
   return {
     bundled: options.bundled === true,
+    signed: options.signed === true,
     developerMode: options.developerMode === true,
     hostEngines: options.hostEngines ? [...options.hostEngines] : undefined,
   };

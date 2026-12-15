@@ -1,6 +1,6 @@
 /**
  * @module contract
- * The contract constants of SDK contract 0.5: the version, the closed lists and the limits.
+ * The contract constants of SDK contract 0.6: the version, the closed lists and the limits.
  *
  * These are fixed in code on purpose. Vendors' tools, the store's intake and every host run the same validator
  * release, so a limit that one party could tune would let a package pass in one place and fail in another. A value
@@ -8,17 +8,18 @@
  */
 
 /** The contract this validator implements, as MAJOR.MINOR. */
-export const CONTRACT_VERSION = '0.5';
+export const CONTRACT_VERSION = '0.6';
 
 /** The same contract as a semver version, which the manifest's `sdk` range is tested against. */
-export const CONTRACT_SEMVER = '0.5.0';
+export const CONTRACT_SEMVER = '0.6.0';
 
 /**
- * Earlier contracts this one still reads, as semver versions. Contracts 0.3 to 0.5 only add (offer text; extended
- * presets; double presets), so a package written for 0.2, 0.3 or 0.4 loads unchanged; it may use nothing a later contract
- * added (`OFFER_SINCE`, `EXTENDED_PRESETS_SINCE`, `DOUBLE_PRESETS_SINCE`).
+ * Earlier contracts this one still reads, as semver versions. Contracts 0.3 to 0.6 only add (offer text; extended
+ * presets; double presets; the title watermark's own words and timing), so a package written for 0.2 to 0.5 loads
+ * unchanged; it may use nothing a later contract added (`OFFER_SINCE`, `EXTENDED_PRESETS_SINCE`,
+ * `DOUBLE_PRESETS_SINCE`, `WATERMARK_TITLE_SINCE`).
  */
-export const READS_EARLIER = Object.freeze(['0.4.0', '0.3.0', '0.2.0']);
+export const READS_EARLIER = Object.freeze(['0.5.0', '0.4.0', '0.3.0', '0.2.0']);
 
 /** The contract that added offer text: a package's `sdk` range must reach it for its strings to carry an offer. */
 export const OFFER_SINCE = '0.3.0';
@@ -34,6 +35,34 @@ export const EXTENDED_PRESETS_SINCE = '0.4.0';
  * range must reach it for a preset file to hold one.
  */
 export const DOUBLE_PRESETS_SINCE = '0.5.0';
+
+/**
+ * The contract that added `watermark.title`: the words an `element-title` watermark draws, when it first shows and how
+ * often it returns. A package's `sdk` range must reach it for an element to carry one.
+ */
+export const WATERMARK_TITLE_SINCE = '0.6.0';
+
+/**
+ * The limits of `watermark.title`, in characters and seconds. The first showing may come at once or up to an hour in;
+ * the title returns at most once a minute and at least once a day.
+ */
+export const WATERMARK_TITLE_LIMITS = Object.freeze({
+  maxTextLength: 40,
+  maxFirstDelaySeconds: 3600,
+  minIntervalSeconds: 60,
+  maxIntervalSeconds: 86400,
+});
+
+/**
+ * The `.element` archive (contract 0.6): a ZIP holding the package folder, with `manifest.json` at its root and
+ * `checksums.json` beside it. The checksums file lists the SHA-256 of every other file and is not itself a package file:
+ * the validator never sees it. `packages/archive/` writes and reads the archive.
+ */
+export const ARCHIVE = Object.freeze({
+  extension: '.element',
+  checksums: 'checksums.json',
+  algorithm: 'sha256',
+});
 
 /**
  * How a double preset divides the picture between its two presets: `uniform` mixes them evenly over all of it, and every

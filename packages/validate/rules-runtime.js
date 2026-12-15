@@ -5,7 +5,8 @@
  * fields. The manifest has passed the schema before these run.
  */
 
-import { CONTRACT_VERSION, FIRST_PARTY_NAMESPACE, FORMATS, LIBRARY_KINDS, RESERVED_KINDS } from './contract.js';
+import { CONTRACT_VERSION, FIRST_PARTY_NAMESPACE, FORMATS, LIBRARY_KINDS, RESERVED_KINDS, WATERMARK_TITLE_SINCE } from './contract.js';
+import { sdkReaches } from './rules-identity.js';
 
 const ELEMENT_TITLE = 'element-title';
 import { failure, joinPath, subPath } from './failures.js';
@@ -37,7 +38,7 @@ function checkElement(manifest, element, base) {
     ...checkSurfaces(element, format, base),
     ...checkTrackComponents(element, base),
     ...checkRequires(element, format, base),
-    ...checkWatermark(element, base),
+    ...checkWatermark(element, base, manifest),
     ...checkFirstParty(manifest, element, base),
   ];
 }
@@ -138,12 +139,12 @@ function checkRequires(element, format, base) {
   return out;
 }
 
-function checkWatermark(element, base) {
+function checkWatermark(element, base, manifest) {
   const watermark = element.watermark;
   if (!watermark) return [];
   const path = joinPath(base, 'watermark');
   if (!watermark.applies) {
-    return ['removedBy', 'mark', 'placement']
+    return ['removedBy', 'mark', 'placement', 'title']
       .filter((field) => watermark[field] !== undefined)
       .map((field) => notAllowed(path, field, 'a watermark that does not apply'));
   }
@@ -162,7 +163,25 @@ function checkWatermark(element, base) {
   if (watermark.mark === ELEMENT_TITLE && watermark.placement !== undefined) {
     out.push(notAllowed(path, 'placement', 'a watermark the element draws as a centred title'));
   }
+  out.push(...checkWatermarkTitle(watermark, path, manifest));
   return out;
+}
+
+/** watermark.title (contract 0.6): only on an element-title mark, in a package whose sdk range reaches 0.6, as plain text. */
+function checkWatermarkTitle(watermark, path, manifest) {
+  const title = watermark.title;
+  if (title === undefined) return [];
+  if (watermark.mark !== ELEMENT_TITLE) return [notAllowed(path, 'title', `a watermark whose mark is not "${ELEMENT_TITLE}"`)];
+  const at = joinPath(path, 'title');
+  if (!sdkReaches(manifest.sdk, WATERMARK_TITLE_SINCE)) {
+    return [failure('field-not-allowed', at, `${at} needs a package that declares contract 0.6 or later. Raise sdk, or remove the title.`)];
+  }
+  const text = title.text;
+  if (text.trim() !== text || /[\u0000-\u001f\u007f<>]/.test(text)) {
+    return [failure('field-form', joinPath(at, 'text'),
+      `${at}.text is drawn as plain text on one line: remove the leading or trailing spaces, control characters and angle brackets.`)];
+  }
+  return [];
 }
 
 function checkFirstParty(manifest, element, base) {

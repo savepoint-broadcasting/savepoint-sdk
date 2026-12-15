@@ -64,7 +64,7 @@ function checkVersion(version, { developerMode }) {
   return [];
 }
 
-function checkNamespace(manifest, { bundled }) {
+function checkNamespace(manifest, { bundled, signed }) {
   const out = [];
   const segments = manifest.id.split('.');
   const namespace = segments.slice(0, 2).join('.');
@@ -72,9 +72,9 @@ function checkNamespace(manifest, { bundled }) {
     out.push(failure('publisher-mismatch', 'publisher',
       `publisher "${manifest.publisher}" must be the first two segments of the package id, "${namespace}".`));
   }
-  if (namespace === FIRST_PARTY_NAMESPACE && !bundled) {
+  if (namespace === FIRST_PARTY_NAMESPACE && !bundled && !signed) {
     out.push(failure('namespace-reserved', 'id',
-      `The package id "${manifest.id}" uses ${FIRST_PARTY_NAMESPACE}, which is reserved for packages shipped inside SavePoint. Use your own publisher namespace.`));
+      `The package id "${manifest.id}" uses ${FIRST_PARTY_NAMESPACE}, which is reserved for packages SavePoint ships or signs. Use your own publisher namespace.`));
   }
   return out;
 }

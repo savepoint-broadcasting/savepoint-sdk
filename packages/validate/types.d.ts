@@ -114,9 +114,24 @@ export interface Inputs {
 export interface Watermark {
   applies: boolean;
   removedBy?: 'watermark_off' | 'vendor-binary';
-  /** A PNG under elements/<local>/, or "host-standard". */
+  /** A PNG under elements/<local>/, "host-standard" or, for a first-party element, "element-title". */
   mark?: string;
   placement?: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left';
+  /** With mark "element-title" (contract 0.6): the words drawn, when they first show and how often they return. */
+  title?: WatermarkTitle;
+}
+
+/**
+ * The title an element-title watermark draws (contract 0.6). The host counts from the moment the layer goes on air. An
+ * element-title mark without one draws the element's name from its strings.
+ */
+export interface WatermarkTitle {
+  /** Plain text, up to WATERMARK_TITLE_LIMITS.maxTextLength characters. */
+  text: string;
+  /** Seconds on air before the first showing, 0 to maxFirstDelaySeconds. */
+  firstDelaySeconds: number;
+  /** Seconds between showings after the first, minIntervalSeconds to maxIntervalSeconds. */
+  intervalSeconds: number;
 }
 
 export interface Provenance {

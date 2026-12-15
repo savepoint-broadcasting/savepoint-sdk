@@ -44,8 +44,13 @@ export interface ValidationResult {
 }
 
 export interface ValidateOptions {
-  /** The package ships inside the SavePoint client; only such a package may use fm.savepoint in contract 0.1. */
+  /** The package ships inside the SavePoint client. */
   bundled?: boolean;
+  /**
+   * The package came in an archive whose release record carries SavePoint's signature, checked by the host with a key it
+   * ships (contract 0.6). Only a bundled or signed package may use fm.savepoint.
+   */
+  signed?: boolean;
   /** Accept pre-release package versions. */
   developerMode?: boolean;
   /** The engines the calling host ships, as name@major. */
@@ -72,8 +77,8 @@ export interface FormatRule {
   readonly trackComponents: boolean;
 }
 
-export declare const CONTRACT_VERSION: '0.3';
-export declare const CONTRACT_SEMVER: '0.3.0';
+export declare const CONTRACT_VERSION: '0.6';
+export declare const CONTRACT_SEMVER: '0.6.0';
 /** Earlier contracts this one still reads, as semver versions (a package written for one loads unchanged). */
 export declare const READS_EARLIER: ReadonlyArray<string>;
 /** The one token a strings file may hold, and only in an element's offer.body (contract 0.3). */
@@ -82,6 +87,15 @@ export declare const ERROR_KINDS: ReadonlyArray<ErrorKind>;
 export declare const LOCALES: ReadonlyArray<Locale>;
 export declare const ENGINES: Readonly<Record<string, number>>;
 export declare const FORMATS: Readonly<Record<FormatId, FormatRule>>;
+/** The `.element` archive's file name extension, the checksums file at its root and the hash it uses (contract 0.6). */
+export declare const ARCHIVE: Readonly<{ extension: '.element'; checksums: 'checksums.json'; algorithm: 'sha256' }>;
+/** The limits of watermark.title, in characters and seconds (contract 0.6). */
+export declare const WATERMARK_TITLE_LIMITS: Readonly<{
+  maxTextLength: number;
+  maxFirstDelaySeconds: number;
+  minIntervalSeconds: number;
+  maxIntervalSeconds: number;
+}>;
 export declare const LIMITS: Readonly<{
   maxFiles: number;
   maxFileBytes: number;

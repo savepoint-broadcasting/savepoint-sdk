@@ -315,7 +315,18 @@
           "minLength": 1,
           "maxLength": 255
         },
-        "placement": { "enum": ["bottom-right", "bottom-left", "top-right", "top-left"] }
+        "placement": { "enum": ["bottom-right", "bottom-left", "top-right", "top-left"] },
+        "title": {
+          "description": "With mark element-title (contract 0.6): the words the title draws, seconds on air before it first shows, and seconds between showings after that. Without one, the host draws the element's name from its strings.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text", "firstDelaySeconds", "intervalSeconds"],
+          "properties": {
+            "text": { "type": "string", "minLength": 1, "maxLength": 40 },
+            "firstDelaySeconds": { "type": "integer", "minimum": 0, "maximum": 3600 },
+            "intervalSeconds": { "type": "integer", "minimum": 60, "maximum": 86400 }
+          }
+        }
       }
     },
     "layout": {

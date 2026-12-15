@@ -4,7 +4,7 @@ The schemas and the validator for SavePoint element packages: visualizers, prese
 station can install. Anyone may build and test a package against this SDK under the Apache License 2.0. Listing or
 selling a package in the SavePoint store needs an invitation and the vendor agreement.
 
-**Status: pre-release, contract 0.5.** The contract stays at major version 0 until the store opens, and a 0.x minor
+**Status: pre-release, contract 0.6.** The contract stays at major version 0 until the store opens, and a 0.x minor
 release may break packages written for the one before. The npm package name and the command-line tool's name are not
 chosen yet, so `package.json` is marked private.
 
@@ -46,7 +46,8 @@ add kinds. Messages are plain English and name the field and the fix.
 
 | Option | Meaning |
 |---|---|
-| `bundled` | The package ships inside the SavePoint client. In contract 0.3 only such a package may use the `fm.savepoint` namespace. |
+| `bundled` | The package ships inside the SavePoint client. |
+| `signed` | The package came in an archive whose release record carries SavePoint's signature, which the host checked with a key it ships before opening the archive (contract 0.6). Only a bundled or signed package may use the `fm.savepoint` namespace. |
 | `developerMode` | Pre-release package versions are accepted. |
 | `hostEngines` | The engines the calling host ships, as `name@major`. A package naming another engine is refused with the update message. |
 
@@ -96,17 +97,18 @@ to 500 presets, and `ok` is false only past that. An id no installed pack holds 
 
 `packages/validate/settings-vectors.json` holds shared cases; the SDK's tests run it, and so can a host's browser check.
 
-## What contract 0.5 checks
+## What contract 0.6 checks
 
 Beyond the schemas, which refuse every field they do not define:
 
-- **Identity.** The `sdk` range accepts `^0.5.0`, `~0.5.0` or an exact `0.5.0`. Contracts 0.3 to 0.5 only add, so it
-  still reads a package written for 0.4, 0.3 or 0.2 (`^0.4.0`, `^0.3.0`, `^0.2.0` and their `~` and exact forms;
-  `READS_EARLIER`). A package written for 0.2 may not carry offer text, one written for 0.2 or 0.3 may not use extended
-  presets, and one written before 0.5 may not hold a double preset. A range for an older contract gets
+- **Identity.** The `sdk` range accepts `^0.6.0`, `~0.6.0` or an exact `0.6.0`. Contracts 0.3 to 0.6 only add, so it
+  still reads a package written for 0.5, 0.4, 0.3 or 0.2 (`^0.5.0`, `^0.4.0`, `^0.3.0`, `^0.2.0` and their `~` and
+  exact forms; `READS_EARLIER`). A package written for 0.2 may not carry offer text, one written for 0.2 or 0.3 may not
+  use extended presets, one written before 0.5 may not hold a double preset, and one written before 0.6 may not give its
+  title watermark words of its own. A range for an older contract gets
   `sdk-older-contract`, and a range asking for a newer contract gets the update message. Package ids are reverse-DNS in lower case, the publisher is the first two segments, and each
   element id is the package id plus one segment. Pre-release versions load in developer mode only.
-- **Format and runtime.** Contract 0.5 has one format, `butterchurn-eel`: Butterchurn 3 preset JSON whose equations
+- **Format and runtime.** Contract 0.6 has one format, `butterchurn-eel`: Butterchurn 3 preset JSON whose equations
   travel as EEL source, played by the host's `butterchurn@3` engine in WebAssembly only. It serves `visualizer` and
   `preset-pack` elements, needs WebGL 2 and runs in the studio only. The `engines` list must name exactly the engines
   the elements use. `transition` and `control` are reserved kinds.
@@ -117,7 +119,8 @@ Beyond the schemas, which refuse every field they do not define:
   in the corner `placement` names; `host-standard`, the host's own corner tile; or `element-title`, a periodic title
   the element draws inside its engine and stops drawing while the host's licence flag `watermarkOff` is set.
   `element-title` takes no `placement` (the title is centred) and is for first-party elements only, since a
-  third-party element could simply not draw it.
+  third-party element could simply not draw it. From contract 0.6 it may carry a `title`: the words, the seconds on air
+  before the first showing and the seconds between showings. Without one the host draws the element's name.
 - **Rights.** Terms in English, attribution text when attribution is required, entitlement fields that match their
   source, vendor fulfilment only on a store sale, and a licence record for every preset. A preset marked as not
   redistributable is refused.
@@ -153,6 +156,24 @@ Beyond the schemas, which refuse every field they do not define:
     "body": "Example is free to use with a mark shown every {{minutes}} minutes. Buy Example Pro to remove it."
   } } } }
   ```
+
+## Changes in contract 0.6
+
+- A first-party package may arrive signed instead of bundled. The validator's `signed` option says the host checked
+  SavePoint's signature on the package's release record, with a key it ships, before opening the archive; such a
+  package may use `fm.savepoint`. Every other publisher's rules are unchanged.
+- `watermark.title`, for an element whose watermark applies with the mark `element-title`:
+
+  ```json
+  { "applies": true, "removedBy": "watermark_off", "mark": "element-title",
+    "title": { "text": "Example Title", "firstDelaySeconds": 60, "intervalSeconds": 1800 } }
+  ```
+
+  `text` is plain text on one line, 1 to 40 characters. `firstDelaySeconds` (0 to 3600) counts from the moment the layer
+  goes on air, and `intervalSeconds` (60 to 86400) is the time between showings after the first. The host counts both.
+- `ARCHIVE` names the `.element` archive: a ZIP of the package folder with `manifest.json` and `checksums.json` at its
+  root. The checksums file is not a package file, and the validator never sees it.
+- A package written for 0.2 to 0.5 still loads unchanged.
 
 ## Changes in contract 0.5
 
