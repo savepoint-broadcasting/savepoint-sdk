@@ -155,10 +155,13 @@ for (const [kind, run] of CASES) {
   });
 }
 
+// The archive and release record kinds come from packages/archive, whose own suites prove they reach each one.
+const ARCHIVE_KIND = /^(archive|record)-/;
+
 test('the corpus and this table reach every failure kind', () => {
   const { cases } = JSON.parse(readFileSync(path.join(CORPUS, 'invalid.json'), 'utf8'));
   const reached = new Set([...cases.flatMap((item) => item.expect), ...CASES.map(([kind]) => kind)]);
-  const missing = ERROR_KINDS.filter((kind) => !reached.has(kind));
+  const missing = ERROR_KINDS.filter((kind) => !ARCHIVE_KIND.test(kind) && !reached.has(kind));
   assert.deepEqual(missing, []);
 });
 

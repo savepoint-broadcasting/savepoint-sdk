@@ -16,6 +16,7 @@ chosen yet, so `package.json` is marked private.
 | `schema/contract-0/parameters.schema.json` | An element's settings declaration: parameters, groups, conditions, actions with default keys, migrations, factory presets |
 | `schema/contract-0/strings.schema.json` | A strings file, `strings/<locale>.json`, holding every text a host shows |
 | `packages/validate/` | The validator: plain ES modules with no dependency, and hand-written TypeScript declarations |
+| `packages/archive/` | The `.element` archive and its signed release record, for Node: pack, read, verify, sign, and a command-line tool |
 | `conformance/contract-0/` | Valid fixture packages and invalid cases, each with the failure kinds it must produce |
 | `scripts/build-schema-module.mjs` | Writes `packages/validate/schemas.generated.js` from the JSON schema files |
 | `review/checklist-v0.md` | The review checklist: the lines every package goes through, by runtime tier |
@@ -172,7 +173,11 @@ Beyond the schemas, which refuse every field they do not define:
   `text` is plain text on one line, 1 to 40 characters. `firstDelaySeconds` (0 to 3600) counts from the moment the layer
   goes on air, and `intervalSeconds` (60 to 86400) is the time between showings after the first. The host counts both.
 - `ARCHIVE` names the `.element` archive: a ZIP of the package folder with `manifest.json` and `checksums.json` at its
-  root. The checksums file is not a package file, and the validator never sees it.
+  root. The checksums file is not a package file, and the validator never sees it. `packages/archive/` packs, reads and
+  signs it (see "The archive and the release record").
+- Eleven failure kinds for the archive and its record: `archive-invalid`, `archive-too-large`, `archive-encrypted`,
+  `archive-method`, `archive-entry-not-file`, `archive-entry-duplicate`, `archive-entry-corrupt`, `archive-checksums`,
+  `record-invalid`, `record-signature` and `record-mismatch`.
 - A package written for 0.2 to 0.5 still loads unchanged.
 
 ## Changes in contract 0.5
@@ -217,6 +222,55 @@ Beyond the schemas, which refuse every field they do not define:
   may break.
 - Since SDK 0.3.1, default keys also avoid the studio's own: Ctrl S (saving the scene), M alone or with Shift, Alt or both, or with Ctrl Shift (talking while held) and the
   digits 1 to 9 (showing a scene). A package that declared one could never have it in the studio.
+
+## The archive and the release record
+
+A package travels as one `.element` file, a ZIP of the package folder. `packages/archive/` (exported as `./archive`)
+writes and reads it on Node's own zlib, with no dependency.
+
+```js
+import { openSignedArchive, packPackage } from './packages/archive/index.js';
+
+const packed = packPackage(files, { signed: true });   // validates first; the same files give the same bytes
+const opened = openSignedArchive(bytes, signedRecord, trustedKeys);
+if (!opened.ok) console.log(opened.failures);           // archive-*, record-* and the validator's kinds
+```
+
+**The archive.** `manifest.json` comes first, `checksums.json` second, then every other file in path order. Times are
+fixed at 1980-01-01 and every file is a plain file readable by all, so packing the same folder twice gives the same
+bytes. `checksums.json` lists every other file's SHA-256:
+
+```json
+{ "algorithm": "sha256", "files": { "elements/reactive/main.js": "<64 hex characters>" } }
+```
+
+**The reader accepts that form and refuses everything else**, before it inflates a byte: entries that escape the
+folder or break the package path rules, names that differ only by case, links, folders and devices, encryption,
+compression other than deflate, data descriptors, extra fields and comments, ZIP64, stray or shared bytes between
+entries, and sizes over the contract's limits. Inflating stops at each entry's declared size, so a compression bomb
+never expands, and every entry must match its CRC-32 and then its line in `checksums.json`.
+
+**The release record** names one archive exactly, and a publisher signs it with Ed25519:
+
+```json
+{ "record": { "format": "savepoint-element-release/1", "package": "fm.example.visualizer", "version": "1.2.0",
+    "sdk": "^0.6.0", "sha256": "<64 hex characters>", "size": 48213 },
+  "keyId": "<RFC 7638 thumbprint of the public key>", "signature": "<base64url>" }
+```
+
+The signature covers the record's canonical JSON (keys sorted, no white space). `openSignedArchive` checks, in this
+order: the record's shape, the signature against a key the host trusts, the archive's size and SHA-256 against the
+record, the archive itself and its checksums, the manifest's package, version and sdk range against the record, and
+last the validator with `signed` set. The package's signing key is its own, separate from any licence key.
+
+**The command line:**
+
+```bash
+node packages/archive/cli.js pack <folder> [--out <file>] [--signed | --bundled]
+node packages/archive/cli.js verify <file> [--record <file> --trust <jwks.json>]
+node packages/archive/cli.js sign <file> --key-env <NAME>           # the private JWK is read from that variable only
+node packages/archive/cli.js keygen --public-out <file> > private.jwk # refuses to print the private key to a terminal
+```
 
 ## Reviewing a package
 

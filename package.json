@@ -1,6 +1,6 @@
 {
   "name": "savepoint-sdk",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "description": "Schemas, validator and review checklist for SavePoint element packages, contract 0.6 (pre-release)",
   "license": "Apache-2.0",
@@ -12,6 +12,10 @@
     ".": {
       "types": "./packages/validate/index.d.ts",
       "default": "./packages/validate/index.js"
+    },
+    "./archive": {
+      "types": "./packages/archive/index.d.ts",
+      "default": "./packages/archive/index.js"
     }
   },
   "scripts": {

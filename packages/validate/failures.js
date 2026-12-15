@@ -122,6 +122,18 @@ export const ERROR_KINDS = Object.freeze([
   'strings-key-unknown',
   'strings-markup',
   'strings-empty',
+  // The .element archive and its release record (contract 0.6, packages/archive)
+  'archive-invalid',
+  'archive-too-large',
+  'archive-encrypted',
+  'archive-method',
+  'archive-entry-not-file',
+  'archive-entry-duplicate',
+  'archive-entry-corrupt',
+  'archive-checksums',
+  'record-invalid',
+  'record-signature',
+  'record-mismatch',
 ]);
 
 const KIND_SET = new Set(ERROR_KINDS);

@@ -28,7 +28,10 @@ export type ErrorKind =
   | 'file-content-missing' | 'file-content-mismatch' | 'file-size-mismatch' | 'file-too-large' | 'package-too-large'
   | 'package-too-many-files' | 'json-invalid' | 'image-too-large' | 'icon-size' | 'notice-applies-unmatched'
   | 'preset-javascript' | 'preset-format-invalid' | 'preset-too-large' | 'strings-english-missing'
-  | 'strings-locale-unknown' | 'strings-key-missing' | 'strings-key-unknown' | 'strings-markup' | 'strings-empty';
+  | 'strings-locale-unknown' | 'strings-key-missing' | 'strings-key-unknown' | 'strings-markup' | 'strings-empty'
+  | 'archive-invalid' | 'archive-too-large' | 'archive-encrypted' | 'archive-method' | 'archive-entry-not-file'
+  | 'archive-entry-duplicate' | 'archive-entry-corrupt' | 'archive-checksums' | 'record-invalid' | 'record-signature'
+  | 'record-mismatch';
 
 /** One failure: a stable kind, the field path it concerns, a message for a person, and the file when there is one. */
 export interface Failure {
