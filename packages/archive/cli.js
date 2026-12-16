@@ -23,6 +23,9 @@ import { lstatSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { keyIdOf, openSignedArchive, packPackage, releaseRecord, signRecord, verifyArchive } from './index.js';
 
+// A reader that stops early (`| head`) closes the pipe; the result already printed stands.
+process.stdout.on('error', (error) => { if (error.code === 'EPIPE') process.exit(process.exitCode ?? 0); else throw error; });
+
 const args = process.argv.slice(2);
 const command = args[0];
 const target = args[1] && !args[1].startsWith('--') ? args[1] : undefined;
