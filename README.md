@@ -181,11 +181,20 @@ Beyond the schemas, which refuse every field they do not define:
     (`renders` is refused). Every other format refuses `runtime.renderer`.
   - `butterchurn-eel` becomes `baked`: the host renders the layer for the whole track before it airs, so a sequential
     state and waveform audio are allowed there.
+- Three settings additions, for SavePoint's own media elements:
+  - an asset parameter may draw from the station's media library, `"source": "media"`, and its value is the file's path
+    there (up to 1024 characters). It is for first-party elements only (`first-party-only` otherwise).
+  - a condition may test the kind of media file picked: `{ "param": "media_url", "mediaKind": ["video"] }`, with the
+    kinds in `MEDIA_KINDS` (`image`, `animated-image`, `video`). The host classifies the file: `evaluateCondition` and
+    `fieldStates` take a third argument, `{ mediaKind(path) }`, and without it a `mediaKind` test never holds.
+  - `int` and `float` parameters may be `nullable`, for a number left blank; the default may then be null.
+
+  Each needs a package whose `sdk` range reaches 0.7.
 - `FORMATS` entries gain `presets` (whether an element lists the format in `renders`), `bundledOnly`, and
   `trackComponents` as `'chunked'`, `'baked'` or `false`; `extension` is null for a format with no data file.
   `ENGINES` gains `canvas2d: 1`. `TRACK_LAYOUTS_SINCE` is `0.7.0`.
-- A package written for 0.2 to 0.6 still loads unchanged. A new conformance fixture, `bundled-track-element`, holds a
-  `canvas2d-builtin` element.
+- A package written for 0.2 to 0.6 still loads unchanged. A new conformance fixture, `bundled-track-element`, holds two
+  `canvas2d-builtin` elements: a title card, and a picture that uses the three settings additions.
 
 ## Changes in contract 0.6
 

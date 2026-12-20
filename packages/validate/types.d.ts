@@ -182,10 +182,14 @@ export type Unit = '%' | 's' | 'ms' | 'px' | 'deg' | 'dB' | 'x';
 
 export interface BoolParameter extends ParameterBase { type: 'bool'; hint?: 'checkbox' | 'switch'; default: boolean }
 export interface IntParameter extends ParameterBase {
-  type: 'int'; hint?: 'slider' | 'number'; default: number; min: number; max: number; step?: number; unit?: Unit;
+  type: 'int'; hint?: 'slider' | 'number'; default: number | null; min: number; max: number; step?: number; unit?: Unit;
+  /** Contract 0.7: the value may be null, for a number left blank. */
+  nullable?: boolean;
 }
 export interface FloatParameter extends ParameterBase {
-  type: 'float'; hint?: 'slider' | 'number'; default: number; min: number; max: number; step?: number; unit?: Unit;
+  type: 'float'; hint?: 'slider' | 'number'; default: number | null; min: number; max: number; step?: number; unit?: Unit;
+  /** Contract 0.7: the value may be null, for a number left blank. */
+  nullable?: boolean;
 }
 export interface EnumParameter extends ParameterBase {
   type: 'enum'; hint?: 'select' | 'stepper' | 'segmented'; default: string; values: string[];
@@ -193,7 +197,7 @@ export interface EnumParameter extends ParameterBase {
 export interface StringParameter extends ParameterBase { type: 'string'; default: string; maxLength?: number; multiline?: boolean }
 export interface ColorParameter extends ParameterBase { type: 'color'; default: string; alpha?: boolean }
 export interface AssetParameter extends ParameterBase {
-  type: 'asset'; hint?: 'select' | 'browser'; source: 'presets'; nullable?: boolean; multiple?: boolean; default: string | string[] | null;
+  type: 'asset'; hint?: 'select' | 'browser'; source: 'presets' | 'media'; nullable?: boolean; multiple?: boolean; default: string | string[] | null;
 }
 export interface ActionParameter extends ParameterBase {
   type: 'action'; hint?: 'button'; defaultKeys?: KeyChord[]; effect?: ActionEffect;
@@ -216,6 +220,7 @@ export type Condition =
   | { param: string; notIn: unknown[] }
   | { param: string; truthy: true }
   | { param: string; falsy: true }
+  | { param: string; mediaKind: Array<'image' | 'animated-image' | 'video'> }
   | { all: Condition[] }
   | { any: Condition[] }
   | { not: Condition };

@@ -35,6 +35,8 @@ export declare const LIBRARY_KINDS: Readonly<Record<string, string>>;
 export declare const FORMATS: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
 export declare const ENGINES: Readonly<Record<string, number>>;
 export declare const HOST_SOURCES: readonly string[];
+export declare const MEDIA_KINDS: readonly string[];
+export declare const MEDIA_REF_MAX_LENGTH: number;
 export declare const TYPE_HINTS: Readonly<Record<string, readonly string[]>>;
 export declare const TYPE_FIELDS: Readonly<Record<string, readonly string[]>>;
 export declare const RESERVED_FLAGS: readonly string[];

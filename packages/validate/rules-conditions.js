@@ -10,7 +10,7 @@ import { CONDITION_MAX_DEPTH, MODIFIER_CODES, RESERVED_CHORDS } from './contract
 import { failure, joinPath } from './failures.js';
 import { valueProblem } from './values.js';
 
-const OPERATORS = ['eq', 'neq', 'in', 'notIn', 'truthy', 'falsy'];
+const OPERATORS = ['eq', 'neq', 'in', 'notIn', 'truthy', 'falsy', 'mediaKind'];
 const COMBINATORS = ['all', 'any', 'not'];
 const CONDITION_FIELDS = ['visibleWhen', 'enabledWhen'];
 const RANDOMIZABLE = ['color', 'int', 'float'];
@@ -64,6 +64,10 @@ function checkTest(condition, operator, path, owner, byId, names) {
     return [failure('condition-param-unknown', joinPath(path, 'param'), `${path}.param "${condition.param}" names ${why}. Name another declared parameter.`)];
   }
   names.add(target.id);
+  if (operator === 'mediaKind' && (target.type !== 'asset' || target.source !== 'media' || target.multiple)) {
+    return [failure('condition-value-invalid', joinPath(path, 'mediaKind'),
+      `${path}.mediaKind tests "${target.id}", which is not a single asset from the media library. Name an asset parameter whose source is media.`)];
+  }
   const values = { eq: [condition.eq], neq: [condition.neq], in: condition.in, notIn: condition.notIn }[operator] ?? [];
   const out = [];
   for (const value of values) {

@@ -37,14 +37,20 @@ function finding(param, reason, from, to) {
  * Whether a condition holds for these values.
  * @param {object} condition a condition from visibleWhen or enabledWhen
  * @param {Record<string, unknown>} values resolved values, keyed by parameter id
+ * @param {{mediaKind?: (path: string) => string | null}} [host] what the host knows: `mediaKind` names the kind of a
+ *   media library file (one of MEDIA_KINDS), or null when it cannot tell; without it a mediaKind test never holds
  * @returns {boolean}
  */
-export function evaluateCondition(condition, values) {
+export function evaluateCondition(condition, values, host) {
   if (!isPlainObject(condition)) return true;
-  if (Array.isArray(condition.all)) return condition.all.every((c) => evaluateCondition(c, values));
-  if (Array.isArray(condition.any)) return condition.any.some((c) => evaluateCondition(c, values));
-  if (condition.not !== undefined) return !evaluateCondition(condition.not, values);
+  if (Array.isArray(condition.all)) return condition.all.every((c) => evaluateCondition(c, values, host));
+  if (Array.isArray(condition.any)) return condition.any.some((c) => evaluateCondition(c, values, host));
+  if (condition.not !== undefined) return !evaluateCondition(condition.not, values, host);
   const value = values?.[condition.param];
+  if ('mediaKind' in condition) {
+    const kind = typeof value === 'string' && value !== '' && typeof host?.mediaKind === 'function' ? host.mediaKind(value) : null;
+    return kind !== null && (condition.mediaKind ?? []).includes(kind);
+  }
   if ('eq' in condition) return same(value, condition.eq);
   if ('neq' in condition) return !same(value, condition.neq);
   if ('in' in condition) return (condition.in ?? []).some((v) => same(value, v));
@@ -79,7 +85,7 @@ function namedParams(condition, out = []) {
  * @param {Record<string, unknown>} values resolved values
  * @returns {Record<string, {visible: boolean, enabled: boolean}>}
  */
-export function fieldStates(settings, values) {
+export function fieldStates(settings, values, host) {
   const byId = new Map((settings?.parameters ?? []).map((p) => [p.id, p]));
   const shownByCondition = new Map();
   const conditionShows = (id, visiting) => {
@@ -88,7 +94,7 @@ export function fieldStates(settings, values) {
     if (!param) return true;
     if (visiting.has(id)) return false;
     visiting.add(id);
-    let shows = param.visibleWhen ? evaluateCondition(param.visibleWhen, values) : true;
+    let shows = param.visibleWhen ? evaluateCondition(param.visibleWhen, values, host) : true;
     if (shows && param.visibleWhen) shows = namedParams(param.visibleWhen).every((named) => conditionShows(named, visiting));
     visiting.delete(id);
     shownByCondition.set(id, shows);
@@ -99,7 +105,7 @@ export function fieldStates(settings, values) {
     const flags = param.flags ?? [];
     let visible = conditionShows(param.id, new Set()) && !flags.includes('hidden');
     if (visible && param.deprecated && stored(param)) visible = !same(values?.[param.id], param.default);
-    const enabled = param.enabledWhen ? evaluateCondition(param.enabledWhen, values) : true;
+    const enabled = param.enabledWhen ? evaluateCondition(param.enabledWhen, values, host) : true;
     states[param.id] = { visible, enabled };
   }
   return states;

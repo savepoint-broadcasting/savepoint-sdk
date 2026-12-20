@@ -4,7 +4,7 @@
  * migration fills, so every place that holds a value agrees on what is valid.
  */
 
-import { STRING_VALUE_MAX_LENGTH } from './contract.js';
+import { MEDIA_REF_MAX_LENGTH, STRING_VALUE_MAX_LENGTH } from './contract.js';
 
 const COLOR = /^#[0-9a-fA-F]{6}$/;
 const COLOR_ALPHA = /^#[0-9a-fA-F]{8}$/;
@@ -22,9 +22,11 @@ export function valueProblem(param, value) {
     case 'bool':
       return typeof value === 'boolean' ? null : 'must be true or false';
     case 'int':
+      if (value === null) return param.nullable ? null : 'must be a whole number; set nullable to allow none';
       if (!Number.isInteger(value)) return 'must be a whole number';
       return rangeProblem(param, value, param.step ?? 1);
     case 'float':
+      if (value === null) return param.nullable ? null : 'must be a number; set nullable to allow none';
       if (typeof value !== 'number' || !Number.isFinite(value)) return 'must be a number';
       return rangeProblem(param, value, param.step);
     case 'enum':
@@ -53,7 +55,8 @@ function rangeProblem(param, value, step) {
 }
 
 function assetProblem(param, value) {
-  const refProblem = (ref) => (typeof ref === 'string' && ref.length > 0 && ref.length <= ASSET_REF_MAX_LENGTH ? null : 'must be a non-empty reference of 200 characters or fewer');
+  const max = param.source === 'media' ? MEDIA_REF_MAX_LENGTH : ASSET_REF_MAX_LENGTH;
+  const refProblem = (ref) => (typeof ref === 'string' && ref.length > 0 && ref.length <= max ? null : `must be a non-empty reference of ${max} characters or fewer`);
   if (param.multiple) {
     if (!Array.isArray(value)) return 'must be a list of references';
     for (const item of value) {

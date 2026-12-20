@@ -158,8 +158,20 @@ export const FORMATS = Object.freeze({
 /** Engine names this contract knows, with the one major each supports. */
 export const ENGINES = Object.freeze({ butterchurn: 3, canvas2d: 1 });
 
-/** The host sources a parameter may draw options from in contract 0.3. */
-export const HOST_SOURCES = Object.freeze(['presets']);
+/**
+ * The host sources an asset parameter may draw from. `presets` is the preset library. `media` (contract 0.7, first-party
+ * elements only) is the station's media library, and the value is the file's path there.
+ */
+export const HOST_SOURCES = Object.freeze(['presets', 'media']);
+
+/**
+ * The kinds of media file a `mediaKind` condition tests (contract 0.7). The host decides a file's kind, since it owns
+ * the media library: an `animated-image` is a file that can hold an animation, such as a GIF or a WebP.
+ */
+export const MEDIA_KINDS = Object.freeze(['image', 'animated-image', 'video']);
+
+/** The longest media library path an asset parameter with the source `media` may hold. */
+export const MEDIA_REF_MAX_LENGTH = 1024;
 
 /** Hints each parameter type accepts; the first is the default look. */
 export const TYPE_HINTS = Object.freeze({
@@ -179,8 +191,8 @@ const COMMON_PARAMETER_FIELDS = ['id', 'type', 'hint', 'group', 'visibleWhen', '
 /** The fields each parameter type takes; any other field is refused. */
 export const TYPE_FIELDS = Object.freeze({
   bool: Object.freeze([...COMMON_PARAMETER_FIELDS, 'default']),
-  int: Object.freeze([...COMMON_PARAMETER_FIELDS, 'default', 'min', 'max', 'step', 'unit']),
-  float: Object.freeze([...COMMON_PARAMETER_FIELDS, 'default', 'min', 'max', 'step', 'unit']),
+  int: Object.freeze([...COMMON_PARAMETER_FIELDS, 'default', 'min', 'max', 'step', 'unit', 'nullable']),
+  float: Object.freeze([...COMMON_PARAMETER_FIELDS, 'default', 'min', 'max', 'step', 'unit', 'nullable']),
   enum: Object.freeze([...COMMON_PARAMETER_FIELDS, 'default', 'values']),
   string: Object.freeze([...COMMON_PARAMETER_FIELDS, 'default', 'maxLength', 'multiline']),
   color: Object.freeze([...COMMON_PARAMETER_FIELDS, 'default', 'alpha']),

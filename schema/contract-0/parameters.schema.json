@@ -81,8 +81,8 @@
           "items": { "$ref": "#/$defs/optionValue" }
         },
         "source": {
-          "description": "The host source an asset parameter draws from. Contract 0.1 has one: presets.",
-          "enum": ["presets"]
+          "description": "The host source an asset parameter draws from: presets, and since contract 0.7 media (first-party elements only).",
+          "enum": ["presets", "media"]
         },
         "maxLength": { "type": "integer", "minimum": 1, "maximum": 2000 },
         "multiline": { "type": "boolean" },
@@ -115,7 +115,7 @@
       }
     },
     "condition": {
-      "description": "Either a test (param plus one of eq, neq, in, notIn, truthy, falsy) or one combinator (all, any, not).",
+      "description": "Either a test (param plus one of eq, neq, in, notIn, truthy, falsy, and since contract 0.7 mediaKind) or one combinator (all, any, not).",
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
@@ -127,6 +127,7 @@
         "notIn": { "type": "array", "minItems": 1, "maxItems": 64 },
         "truthy": { "const": true },
         "falsy": { "const": true },
+        "mediaKind": { "type": "array", "uniqueItems": true, "minItems": 1, "maxItems": 3, "items": { "enum": ["image", "animated-image", "video"] } },
         "all": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "$ref": "#/$defs/condition" } },
         "any": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "$ref": "#/$defs/condition" } },
         "not": { "$ref": "#/$defs/condition" }

@@ -80,6 +80,8 @@ test('the built-in format refuses a data file and explains why it is first-party
   withMain.elements[0].runtime.main = 'title-card.json';
   assert.ok(kinds(validateManifest(withMain, { bundled: true })).includes('field-not-allowed'));
   const unbundled = validateManifest(loadFixture('bundled-track-element').manifest, { signed: true });
-  assert.deepEqual(kinds(unbundled), ['first-party-only']);
+  assert.deepEqual(unbundled.failures.map((f) => `${f.kind} ${f.path}`), [
+    'first-party-only elements[0].runtime.format', 'first-party-only elements[1].runtime.format',
+  ], 'once per built-in element, and the media source passes for a signed first-party package');
   assert.match(unbundled.failures[0].message, /draws with a renderer built into SavePoint/);
 });

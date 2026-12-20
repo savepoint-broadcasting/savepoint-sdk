@@ -8,11 +8,39 @@
       "name": "Title card",
       "description": "Shows the title and artist of the track on air.",
       "params": {
-        "text_color": { "label": "Text color" },
-        "font_size": { "label": "Font size" },
-        "show_artist": { "label": "Show the artist" }
+        "text_color": {
+          "label": "Text color"
+        },
+        "font_size": {
+          "label": "Font size"
+        },
+        "show_artist": {
+          "label": "Show the artist"
+        }
       },
-      "groups": { "text": "Text" }
+      "groups": {
+        "text": "Text"
+      }
+    },
+    "picture": {
+      "name": "Picture",
+      "description": "Shows an image or a video from the station's media library.",
+      "params": {
+        "media_url": {
+          "label": "Media"
+        },
+        "clip_end_seconds": {
+          "label": "Clip end",
+          "help": "Leave blank to play to the end of the file."
+        },
+        "loop": {
+          "label": "Loop"
+        }
+      },
+      "groups": {
+        "content": "Content",
+        "behavior": "Behavior"
+      }
     }
   }
 }

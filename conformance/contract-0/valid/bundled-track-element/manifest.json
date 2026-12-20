@@ -4,39 +4,186 @@
   "version": "1.0.0",
   "publisher": "fm.savepoint",
   "icon": "icon.png",
-  "engines": ["canvas2d@1"],
+  "engines": [
+    "canvas2d@1"
+  ],
   "rights": {
     "notices": [],
     "terms": {
       "id": "example-terms",
       "version": "1",
-      "files": { "en": "terms/en.md" },
+      "files": {
+        "en": "terms/en.md"
+      },
       "commercialUse": "allowed",
-      "attribution": { "required": false },
+      "attribution": {
+        "required": false
+      },
       "acceptAtInstall": false
     },
-    "entitlement": { "source": "savepoint" }
+    "entitlement": {
+      "source": "savepoint"
+    }
   },
   "elements": [
     {
       "id": "fm.savepoint.example-track.title-card",
       "kind": "overlay",
-      "tags": ["text"],
+      "tags": [
+        "text"
+      ],
       "surfaces": ["track-components"],
-      "runtime": { "tier": 1, "engine": "canvas2d@1", "format": "canvas2d-builtin", "renderer": "title-card" },
+      "runtime": {
+        "tier": 1,
+        "engine": "canvas2d@1",
+        "format": "canvas2d-builtin",
+        "renderer": "title-card"
+      },
       "state": "none",
-      "requires": { "graphics": "canvas2d", "gpu": "none", "softwareGraphics": "ok", "platforms": ["any"], "desktopApp": false },
-      "inputs": { "track": true },
+      "requires": {
+        "graphics": "canvas2d",
+        "gpu": "none",
+        "softwareGraphics": "ok",
+        "platforms": [
+          "any"
+        ],
+        "desktopApp": false
+      },
+      "inputs": {
+        "track": true
+      },
       "outputs": [],
-      "watermark": { "applies": false },
-      "layout": { "defaults": { "width": 40, "height": 12, "opacity": 100 } },
+      "watermark": {
+        "applies": false
+      },
+      "layout": {
+        "defaults": {
+          "width": 40,
+          "height": 12,
+          "opacity": 100
+        }
+      },
       "settings": {
         "settingsVersion": 1,
-        "groups": [{ "id": "text" }],
+        "groups": [
+          {
+            "id": "text"
+          }
+        ],
         "parameters": [
-          { "id": "text_color", "type": "color", "default": "#ffffff", "group": "text" },
-          { "id": "font_size", "type": "int", "hint": "slider", "default": 32, "min": 8, "max": 160, "step": 1, "unit": "px", "group": "text" },
-          { "id": "show_artist", "type": "bool", "default": true, "group": "text" }
+          {
+            "id": "text_color",
+            "type": "color",
+            "default": "#ffffff",
+            "group": "text"
+          },
+          {
+            "id": "font_size",
+            "type": "int",
+            "hint": "slider",
+            "default": 32,
+            "min": 8,
+            "max": 160,
+            "step": 1,
+            "unit": "px",
+            "group": "text"
+          },
+          {
+            "id": "show_artist",
+            "type": "bool",
+            "default": true,
+            "group": "text"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fm.savepoint.example-track.picture",
+      "kind": "overlay",
+      "tags": [
+        "media"
+      ],
+      "surfaces": ["track-components"],
+      "runtime": {
+        "tier": 1,
+        "engine": "canvas2d@1",
+        "format": "canvas2d-builtin",
+        "renderer": "picture"
+      },
+      "state": "none",
+      "requires": {
+        "graphics": "canvas2d",
+        "gpu": "none",
+        "softwareGraphics": "ok",
+        "platforms": [
+          "any"
+        ],
+        "desktopApp": false
+      },
+      "inputs": {
+        "media": true
+      },
+      "outputs": [],
+      "watermark": {
+        "applies": false
+      },
+      "layout": {
+        "defaults": {
+          "width": 30,
+          "height": 30,
+          "opacity": 100
+        }
+      },
+      "settings": {
+        "settingsVersion": 1,
+        "groups": [
+          {
+            "id": "content"
+          },
+          {
+            "id": "behavior"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "media_url",
+            "type": "asset",
+            "source": "media",
+            "nullable": true,
+            "default": null,
+            "hint": "browser",
+            "group": "content"
+          },
+          {
+            "id": "clip_end_seconds",
+            "type": "float",
+            "nullable": true,
+            "default": null,
+            "min": 0,
+            "max": 86400,
+            "step": 0.1,
+            "unit": "s",
+            "group": "behavior",
+            "visibleWhen": {
+              "param": "media_url",
+              "mediaKind": [
+                "video"
+              ]
+            }
+          },
+          {
+            "id": "loop",
+            "type": "bool",
+            "default": false,
+            "group": "behavior",
+            "visibleWhen": {
+              "param": "media_url",
+              "mediaKind": [
+                "video",
+                "animated-image"
+              ]
+            }
+          }
         ]
       }
     }

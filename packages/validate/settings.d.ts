@@ -18,13 +18,20 @@ export interface SettingsFinding {
 
 export declare const FINDING_REASONS: ReadonlyArray<FindingReason>;
 
-/** Whether a condition holds for these resolved values. */
-export declare function evaluateCondition(condition: Condition, values: Record<string, unknown>): boolean;
+/** What the host knows when it evaluates conditions (contract 0.7). */
+export interface ConditionHost {
+  /** The kind of a media library file ('image', 'animated-image' or 'video'), or null when the host cannot tell. */
+  mediaKind?: (path: string) => string | null;
+}
+
+/** Whether a condition holds for these resolved values; a mediaKind test needs the host's classifier. */
+export declare function evaluateCondition(condition: Condition, values: Record<string, unknown>, host?: ConditionHost): boolean;
 
 /** Which controls show and which are enabled; visibility chains through visibleWhen. */
 export declare function fieldStates(
   settings: SettingsDeclaration,
   values: Record<string, unknown>,
+  host?: ConditionHost,
 ): Record<string, { visible: boolean; enabled: boolean }>;
 
 /** A saved record brought up to the declaration's settings version; a newer record comes back unchanged. */
