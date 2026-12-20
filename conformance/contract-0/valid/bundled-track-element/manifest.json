@@ -32,7 +32,9 @@
       "tags": [
         "text"
       ],
-      "surfaces": ["track-components"],
+      "surfaces": [
+        "track-components"
+      ],
       "runtime": {
         "tier": 1,
         "engine": "canvas2d@1",
@@ -93,6 +95,26 @@
             "type": "bool",
             "default": true,
             "group": "text"
+          },
+          {
+            "id": "font_family",
+            "type": "asset",
+            "source": "fonts",
+            "hint": "stepper",
+            "default": "Inter",
+            "group": "text"
+          },
+          {
+            "id": "easing",
+            "type": "enum",
+            "values": [
+              "linear",
+              "ease-in",
+              "ease-out",
+              "ease-in-out"
+            ],
+            "default": "ease-in-out",
+            "group": "text"
           }
         ]
       }
@@ -103,7 +125,9 @@
       "tags": [
         "media"
       ],
-      "surfaces": ["track-components"],
+      "surfaces": [
+        "track-components"
+      ],
       "runtime": {
         "tier": 1,
         "engine": "canvas2d@1",
@@ -179,8 +203,57 @@
             "visibleWhen": {
               "param": "media_url",
               "mediaKind": [
-                "video",
+                "video"
+              ]
+            }
+          },
+          {
+            "id": "loop_animation",
+            "type": "bool",
+            "default": true,
+            "group": "behavior",
+            "visibleWhen": {
+              "param": "media_url",
+              "mediaKind": [
                 "animated-image"
+              ]
+            }
+          },
+          {
+            "id": "loop_reverse",
+            "type": "bool",
+            "default": false,
+            "group": "behavior",
+            "visibleWhen": {
+              "any": [
+                {
+                  "all": [
+                    {
+                      "param": "media_url",
+                      "mediaKind": [
+                        "video"
+                      ]
+                    },
+                    {
+                      "param": "loop",
+                      "truthy": true
+                    }
+                  ]
+                },
+                {
+                  "all": [
+                    {
+                      "param": "media_url",
+                      "mediaKind": [
+                        "animated-image"
+                      ]
+                    },
+                    {
+                      "param": "loop_animation",
+                      "truthy": true
+                    }
+                  ]
+                }
               ]
             }
           }

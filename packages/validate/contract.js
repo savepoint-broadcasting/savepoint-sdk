@@ -159,10 +159,11 @@ export const FORMATS = Object.freeze({
 export const ENGINES = Object.freeze({ butterchurn: 3, canvas2d: 1 });
 
 /**
- * The host sources an asset parameter may draw from. `presets` is the preset library. `media` (contract 0.7, first-party
- * elements only) is the station's media library, and the value is the file's path there.
+ * The host sources an asset parameter may draw from. `presets` is the preset library. Since contract 0.7, `media` is the
+ * station's media library, for first-party elements only, and the value is the file's path there; `fonts` is the
+ * host's font library, and the value is the font's family name.
  */
-export const HOST_SOURCES = Object.freeze(['presets', 'media']);
+export const HOST_SOURCES = Object.freeze(['presets', 'media', 'fonts']);
 
 /**
  * The kinds of media file a `mediaKind` condition tests (contract 0.7). The host decides a file's kind, since it owns
@@ -181,7 +182,7 @@ export const TYPE_HINTS = Object.freeze({
   enum: Object.freeze(['select', 'stepper', 'segmented']),
   string: Object.freeze([]),
   color: Object.freeze([]),
-  asset: Object.freeze(['select', 'browser']),
+  asset: Object.freeze(['select', 'browser', 'stepper']),
   action: Object.freeze(['button']),
 });
 

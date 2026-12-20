@@ -16,6 +16,18 @@
         },
         "show_artist": {
           "label": "Show the artist"
+        },
+        "font_family": {
+          "label": "Font"
+        },
+        "easing": {
+          "label": "Easing",
+          "options": {
+            "linear": "Linear",
+            "ease-in": "Ease in",
+            "ease-out": "Ease out",
+            "ease-in-out": "Ease in and out"
+          }
         }
       },
       "groups": {
@@ -34,7 +46,13 @@
           "help": "Leave blank to play to the end of the file."
         },
         "loop": {
-          "label": "Loop"
+          "label": "Loop video"
+        },
+        "loop_animation": {
+          "label": "Loop animation"
+        },
+        "loop_reverse": {
+          "label": "Loop in reverse"
         }
       },
       "groups": {

@@ -197,7 +197,7 @@ export interface EnumParameter extends ParameterBase {
 export interface StringParameter extends ParameterBase { type: 'string'; default: string; maxLength?: number; multiline?: boolean }
 export interface ColorParameter extends ParameterBase { type: 'color'; default: string; alpha?: boolean }
 export interface AssetParameter extends ParameterBase {
-  type: 'asset'; hint?: 'select' | 'browser'; source: 'presets' | 'media'; nullable?: boolean; multiple?: boolean; default: string | string[] | null;
+  type: 'asset'; hint?: 'select' | 'browser' | 'stepper'; source: 'presets' | 'media' | 'fonts'; nullable?: boolean; multiple?: boolean; default: string | string[] | null;
 }
 export interface ActionParameter extends ParameterBase {
   type: 'action'; hint?: 'button'; defaultKeys?: KeyChord[]; effect?: ActionEffect;

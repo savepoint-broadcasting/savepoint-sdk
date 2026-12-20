@@ -43,10 +43,10 @@
       "pattern": "^[a-z][a-z0-9_]{0,47}$"
     },
     "optionValue": {
-      "description": "An enum value: lower-case letters, digits or underscores, 48 characters at most.",
+      "description": "An enum value: lower-case letters, digits, underscores or (since contract 0.7) hyphens, 48 characters at most.",
       "type": "string",
       "maxLength": 48,
-      "pattern": "^[a-z0-9][a-z0-9_]{0,47}$"
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$"
     },
     "anyValue": {
       "description": "Any JSON value; the validator checks it against the parameter it belongs to."
@@ -81,8 +81,8 @@
           "items": { "$ref": "#/$defs/optionValue" }
         },
         "source": {
-          "description": "The host source an asset parameter draws from: presets, and since contract 0.7 media (first-party elements only).",
-          "enum": ["presets", "media"]
+          "description": "The host source an asset parameter draws from: presets, and since contract 0.7 media (first-party elements only) and fonts.",
+          "enum": ["presets", "media", "fonts"]
         },
         "maxLength": { "type": "integer", "minimum": 1, "maximum": 2000 },
         "multiline": { "type": "boolean" },

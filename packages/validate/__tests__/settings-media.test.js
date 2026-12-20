@@ -74,10 +74,26 @@ test('a mediaKind condition holds by the host classifier, and never without one'
 test('fieldStates shows media-only controls once the picked file is of that kind', () => {
   const settings = picture(manifest()).settings;
   const host = { mediaKind: byExtension };
-  const shown = (values) => Object.entries(fieldStates(settings, values, host)).filter(([, s]) => s.visible).map(([id]) => id);
-  assert.deepEqual(shown({ media_url: null, clip_end_seconds: null, loop: false }), ['media_url']);
-  assert.deepEqual(shown({ media_url: '/media/clip.mp4', clip_end_seconds: null, loop: false }), ['media_url', 'clip_end_seconds', 'loop']);
-  assert.deepEqual(shown({ media_url: '/media/loop.webp', clip_end_seconds: null, loop: false }), ['media_url', 'loop']);
+  const base = { media_url: null, clip_end_seconds: null, loop: false, loop_animation: true, loop_reverse: false };
+  const shown = (values) => Object.entries(fieldStates(settings, { ...base, ...values }, host)).filter(([, s]) => s.visible).map(([id]) => id);
+  assert.deepEqual(shown({}), ['media_url']);
+  assert.deepEqual(shown({ media_url: '/media/clip.mp4' }), ['media_url', 'clip_end_seconds', 'loop']);
+  assert.deepEqual(shown({ media_url: '/media/still.png' }), ['media_url']);
+});
+
+test('visibility chains only through the branch of an any that holds (contract 0.7)', () => {
+  const settings = picture(manifest()).settings;
+  const host = { mediaKind: byExtension };
+  const base = { clip_end_seconds: null, loop: false, loop_animation: true, loop_reverse: false };
+  const reverse = (values) => fieldStates(settings, { ...base, ...values }, host).loop_reverse.visible;
+  // A looping video: the video branch holds and names loop, which shows; loop_animation is hidden but only named by
+  // the other branch, so it does not hide loop in reverse.
+  assert.equal(reverse({ media_url: '/media/clip.mp4', loop: true }), true);
+  assert.equal(reverse({ media_url: '/media/clip.mp4', loop: false }), false);
+  // A looping animated image: the other branch, the same way round.
+  assert.equal(reverse({ media_url: '/media/loop.webp' }), true);
+  assert.equal(reverse({ media_url: '/media/loop.webp', loop_animation: false }), false);
+  assert.equal(reverse({ media_url: '/media/still.png', loop: true }), false);
 });
 
 test('a blank number is null only where the parameter allows it', () => {

@@ -65,6 +65,20 @@ function truthy(value) {
   return Boolean(value);
 }
 
+/**
+ * The parameter ids a condition that holds depends on (contract 0.7), which visibility chains through: every branch of
+ * an all, only the branches of an any that hold, and everything a not names. So an any whose holding branch names
+ * shown parameters is not hidden by a parameter its other branches name.
+ */
+function heldParams(condition, values, host) {
+  if (!isPlainObject(condition)) return [];
+  if (Array.isArray(condition.all)) return condition.all.flatMap((c) => heldParams(c, values, host));
+  if (Array.isArray(condition.any)) {
+    return condition.any.filter((c) => evaluateCondition(c, values, host)).flatMap((c) => heldParams(c, values, host));
+  }
+  return namedParams(condition);
+}
+
 /** The parameter ids a condition names. */
 function namedParams(condition, out = []) {
   if (!isPlainObject(condition)) return out;
@@ -95,7 +109,7 @@ export function fieldStates(settings, values, host) {
     if (visiting.has(id)) return false;
     visiting.add(id);
     let shows = param.visibleWhen ? evaluateCondition(param.visibleWhen, values, host) : true;
-    if (shows && param.visibleWhen) shows = namedParams(param.visibleWhen).every((named) => conditionShows(named, visiting));
+    if (shows && param.visibleWhen) shows = heldParams(param.visibleWhen, values, host).every((named) => conditionShows(named, visiting));
     visiting.delete(id);
     shownByCondition.set(id, shows);
     return shows;

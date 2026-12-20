@@ -2,8 +2,9 @@
  * @module rules-additions
  * Settings features a later contract added, checked against the whole manifest, since a settings declaration on its
  * own knows neither the package's `sdk` range nor its publisher. Contract 0.7 added an asset drawn from the station's
- * media library (`source: "media"`, first-party elements only, with `mediaKind` conditions on it) and numbers that may
- * be left blank (`nullable` on int and float).
+ * media library (`source: "media"`, first-party elements only, with `mediaKind` conditions on it), an asset drawn from
+ * the host's font library (`source: "fonts"`), the `stepper` hint on an asset, hyphens in enum values and numbers that
+ * may be left blank (`nullable` on int and float).
  */
 
 import { FIRST_PARTY_NAMESPACE, TRACK_LAYOUTS_SINCE } from './contract.js';
@@ -29,6 +30,11 @@ export function checkSettingsAdditions(manifest) {
           `${path}.source "media" reads the station's media library, which is for elements shipped inside SavePoint only.`));
       }
       if (!reaches) out.push(needsSeven(joinPath(path, 'source'), 'source "media"'));
+    }
+    if (!reaches && param.type === 'asset' && param.source === 'fonts') out.push(needsSeven(joinPath(path, 'source'), 'source "fonts"'));
+    if (!reaches && param.type === 'asset' && param.hint === 'stepper') out.push(needsSeven(joinPath(path, 'hint'), 'hint "stepper" on an asset'));
+    if (!reaches && param.type === 'enum' && (param.values ?? []).some((value) => String(value).includes('-'))) {
+      out.push(needsSeven(joinPath(path, 'values'), 'an enum value with a hyphen'));
     }
     if (NUMERIC.includes(param.type) && param.nullable !== undefined && !reaches) {
       out.push(needsSeven(joinPath(path, 'nullable'), 'nullable'));
