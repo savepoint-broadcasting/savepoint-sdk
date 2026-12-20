@@ -4,7 +4,7 @@ The schemas and the validator for SavePoint element packages: visualizers, prese
 station can install. Anyone may build and test a package against this SDK under the Apache License 2.0. Listing or
 selling a package in the SavePoint store needs an invitation and the vendor agreement.
 
-**Status: pre-release, contract 0.6.** The contract stays at major version 0 until the store opens, and a 0.x minor
+**Status: pre-release, contract 0.7.** The contract stays at major version 0 until the store opens, and a 0.x minor
 release may break packages written for the one before. The npm package name and the command-line tool's name are not
 chosen yet, so `package.json` is marked private.
 
@@ -98,24 +98,30 @@ to 500 presets, and `ok` is false only past that. An id no installed pack holds 
 
 `packages/validate/settings-vectors.json` holds shared cases; the SDK's tests run it, and so can a host's browser check.
 
-## What contract 0.6 checks
+## What contract 0.7 checks
 
 Beyond the schemas, which refuse every field they do not define:
 
-- **Identity.** The `sdk` range accepts `^0.6.0`, `~0.6.0` or an exact `0.6.0`. Contracts 0.3 to 0.6 only add, so it
-  still reads a package written for 0.5, 0.4, 0.3 or 0.2 (`^0.5.0`, `^0.4.0`, `^0.3.0`, `^0.2.0` and their `~` and
-  exact forms; `READS_EARLIER`). A package written for 0.2 may not carry offer text, one written for 0.2 or 0.3 may not
-  use extended presets, one written before 0.5 may not hold a double preset, and one written before 0.6 may not give its
-  title watermark words of its own. A range for an older contract gets
+- **Identity.** The `sdk` range accepts `^0.7.0`, `~0.7.0` or an exact `0.7.0`. Contracts 0.3 to 0.7 only add, so it
+  still reads a package written for 0.6, 0.5, 0.4, 0.3 or 0.2 (`^0.6.0` to `^0.2.0` and their `~` and exact forms;
+  `READS_EARLIER`). A package written for 0.2 may not carry offer text, one written for 0.2 or 0.3 may not use extended
+  presets, one written before 0.5 may not hold a double preset, one written before 0.6 may not give its title watermark
+  words of its own, and one written before 0.7 may not use `canvas2d-builtin` or bake `butterchurn-eel` on track
+  layouts. A range for an older contract gets
   `sdk-older-contract`, and a range asking for a newer contract gets the update message. Package ids are reverse-DNS in lower case, the publisher is the first two segments, and each
   element id is the package id plus one segment. Pre-release versions load in developer mode only.
-- **Format and runtime.** Contract 0.6 has one format, `butterchurn-eel`: Butterchurn 3 preset JSON whose equations
-  travel as EEL source, played by the host's `butterchurn@3` engine in WebAssembly only. It serves `visualizer` and
-  `preset-pack` elements, needs WebGL 2 and runs in the studio only. The `engines` list must name exactly the engines
-  the elements use. `transition` and `control` are reserved kinds.
+- **Format and runtime.** Contract 0.7 has two formats. `butterchurn-eel` is Butterchurn 3 preset JSON whose
+  equations travel as EEL source, played by the host's `butterchurn@3` engine in WebAssembly only. It serves
+  `visualizer` and `preset-pack` elements and needs WebGL 2. `canvas2d-builtin` is one of SavePoint's own renderers,
+  drawn on the host's `canvas2d@1` engine: `runtime.renderer` names the renderer, the package carries no code and no
+  data file, and only a first-party package shipped inside SavePoint (the `bundled` option) may use it. The `engines`
+  list must name exactly the engines the elements use. `transition` and `control` are reserved kinds.
 - **Surfaces and state.** A preset pack installs into the preset library and is never placed as a layer. A placed
-  element declares its settings and its watermark. On `track-components`, sequential state, waveform input and audio
-  output are refused.
+  element declares its settings and its watermark. `FORMATS[format].trackComponents` says how a format is drawn on
+  `track-components`. A `chunked` format (`canvas2d-builtin`) is drawn frame by frame in chunks on several threads, so
+  sequential state and waveform input are refused. A `baked` format (`butterchurn-eel`) is rendered once, in order and
+  from the track's own decoded audio, before the track airs, so both are allowed. Audio output is refused on
+  `track-components` either way.
 - **Watermark marks.** A watermark that applies names its mark: a PNG under `elements/<local>/`, which the host draws
   in the corner `placement` names; `host-standard`, the host's own corner tile; or `element-title`, a periodic title
   the element draws inside its engine and stops drawing while the host's licence flag `watermarkOff` is set.
@@ -157,6 +163,29 @@ Beyond the schemas, which refuse every field they do not define:
     "body": "Example is free to use with a mark shown every {{minutes}} minutes. Buy Example Pro to remove it."
   } } } }
   ```
+
+## Changes in contract 0.7
+
+- Track layouts. `track-components` was open to no format before; contract 0.7 opens it two ways, named in
+  `TRACK_COMPONENT_MODES`:
+  - `canvas2d-builtin`, a new format for SavePoint's own renderers on a new engine, `canvas2d@1`. The element names the
+    renderer, and the package holds no code:
+
+    ```json
+    "runtime": { "tier": 1, "engine": "canvas2d@1", "format": "canvas2d-builtin", "renderer": "title-card" }
+    ```
+
+    The format is `chunked`: any frame can be drawn on its own, so the element's state must be `none` or `smoothing`
+    and its audio input `levels` or `spectrum`. It is for bundled first-party packages only (`first-party-only`
+    otherwise, a signed package included), has no data file (`runtime.main` is refused) and names no preset format
+    (`renders` is refused). Every other format refuses `runtime.renderer`.
+  - `butterchurn-eel` becomes `baked`: the host renders the layer for the whole track before it airs, so a sequential
+    state and waveform audio are allowed there.
+- `FORMATS` entries gain `presets` (whether an element lists the format in `renders`), `bundledOnly`, and
+  `trackComponents` as `'chunked'`, `'baked'` or `false`; `extension` is null for a format with no data file.
+  `ENGINES` gains `canvas2d: 1`. `TRACK_LAYOUTS_SINCE` is `0.7.0`.
+- A package written for 0.2 to 0.6 still loads unchanged. A new conformance fixture, `bundled-track-element`, holds a
+  `canvas2d-builtin` element.
 
 ## Changes in contract 0.6
 
@@ -254,7 +283,7 @@ never expands, and every entry must match its CRC-32 and then its line in `check
 
 ```json
 { "record": { "format": "savepoint-element-release/1", "package": "fm.example.visualizer", "version": "1.2.0",
-    "sdk": "^0.6.0", "sha256": "<64 hex characters>", "size": 48213 },
+    "sdk": "^0.7.0", "sha256": "<64 hex characters>", "size": 48213 },
   "keyId": "<RFC 7638 thumbprint of the public key>", "signature": "<base64url>" }
 ```
 

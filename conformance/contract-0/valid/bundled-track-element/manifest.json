@@ -1,0 +1,44 @@
+{
+  "sdk": "^0.7.0",
+  "id": "fm.savepoint.example-track",
+  "version": "1.0.0",
+  "publisher": "fm.savepoint",
+  "icon": "icon.png",
+  "engines": ["canvas2d@1"],
+  "rights": {
+    "notices": [],
+    "terms": {
+      "id": "example-terms",
+      "version": "1",
+      "files": { "en": "terms/en.md" },
+      "commercialUse": "allowed",
+      "attribution": { "required": false },
+      "acceptAtInstall": false
+    },
+    "entitlement": { "source": "savepoint" }
+  },
+  "elements": [
+    {
+      "id": "fm.savepoint.example-track.title-card",
+      "kind": "overlay",
+      "tags": ["text"],
+      "surfaces": ["track-components"],
+      "runtime": { "tier": 1, "engine": "canvas2d@1", "format": "canvas2d-builtin", "renderer": "title-card" },
+      "state": "none",
+      "requires": { "graphics": "canvas2d", "gpu": "none", "softwareGraphics": "ok", "platforms": ["any"], "desktopApp": false },
+      "inputs": { "track": true },
+      "outputs": [],
+      "watermark": { "applies": false },
+      "layout": { "defaults": { "width": 40, "height": 12, "opacity": 100 } },
+      "settings": {
+        "settingsVersion": 1,
+        "groups": [{ "id": "text" }],
+        "parameters": [
+          { "id": "text_color", "type": "color", "default": "#ffffff", "group": "text" },
+          { "id": "font_size", "type": "int", "hint": "slider", "default": 32, "min": 8, "max": 160, "step": 1, "unit": "px", "group": "text" },
+          { "id": "show_artist", "type": "bool", "default": true, "group": "text" }
+        ]
+      }
+    }
+  ]
+}

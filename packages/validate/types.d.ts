@@ -5,7 +5,7 @@
 
 export type Locale = 'en' | 'es' | 'de' | 'pt' | 'fr' | 'hi' | 'he' | 'ja' | 'ko';
 export type PlatformKey = 'win32-x64' | 'linux-x64' | 'linux-arm64' | 'darwin-x64' | 'darwin-arm64';
-export type FormatId = 'butterchurn-eel';
+export type FormatId = 'butterchurn-eel' | 'canvas2d-builtin';
 export type ElementKind =
   | 'visualizer' | 'particles' | 'filter' | 'animation' | 'theme' | 'sound' | 'track' | 'preset-pack' | 'media' | 'overlay'
   | 'transition' | 'control';
@@ -92,6 +92,8 @@ export interface Runtime {
   format: FormatId;
   engine?: string;
   main?: string;
+  /** For canvas2d-builtin only (contract 0.7): the name of a renderer SavePoint ships. */
+  renderer?: string;
 }
 
 export interface Requires {

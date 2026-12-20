@@ -1,6 +1,6 @@
 /**
  * @module contract
- * The contract constants of SDK contract 0.6: the version, the closed lists and the limits.
+ * The contract constants of SDK contract 0.7: the version, the closed lists and the limits.
  *
  * These are fixed in code on purpose. Vendors' tools, the store's intake and every host run the same validator
  * release, so a limit that one party could tune would let a package pass in one place and fail in another. A value
@@ -8,18 +8,18 @@
  */
 
 /** The contract this validator implements, as MAJOR.MINOR. */
-export const CONTRACT_VERSION = '0.6';
+export const CONTRACT_VERSION = '0.7';
 
 /** The same contract as a semver version, which the manifest's `sdk` range is tested against. */
-export const CONTRACT_SEMVER = '0.6.0';
+export const CONTRACT_SEMVER = '0.7.0';
 
 /**
- * Earlier contracts this one still reads, as semver versions. Contracts 0.3 to 0.6 only add (offer text; extended
- * presets; double presets; the title watermark's own words and timing), so a package written for 0.2 to 0.5 loads
- * unchanged; it may use nothing a later contract added (`OFFER_SINCE`, `EXTENDED_PRESETS_SINCE`,
- * `DOUBLE_PRESETS_SINCE`, `WATERMARK_TITLE_SINCE`).
+ * Earlier contracts this one still reads, as semver versions. Contracts 0.3 to 0.7 only add (offer text; extended
+ * presets; double presets; the title watermark's own words and timing; track layouts), so a package written for 0.2 to
+ * 0.6 loads unchanged; it may use nothing a later contract added (`OFFER_SINCE`, `EXTENDED_PRESETS_SINCE`,
+ * `DOUBLE_PRESETS_SINCE`, `WATERMARK_TITLE_SINCE`, `TRACK_LAYOUTS_SINCE`).
  */
-export const READS_EARLIER = Object.freeze(['0.5.0', '0.4.0', '0.3.0', '0.2.0']);
+export const READS_EARLIER = Object.freeze(['0.6.0', '0.5.0', '0.4.0', '0.3.0', '0.2.0']);
 
 /** The contract that added offer text: a package's `sdk` range must reach it for its strings to carry an offer. */
 export const OFFER_SINCE = '0.3.0';
@@ -41,6 +41,13 @@ export const DOUBLE_PRESETS_SINCE = '0.5.0';
  * often it returns. A package's `sdk` range must reach it for an element to carry one.
  */
 export const WATERMARK_TITLE_SINCE = '0.6.0';
+
+/**
+ * The contract that opened track layouts (`track-components`) to more than one way of drawing: the `canvas2d-builtin`
+ * format, and a baked format (`butterchurn-eel`) there. A package's `sdk` range must reach it for an element to use
+ * either.
+ */
+export const TRACK_LAYOUTS_SINCE = '0.7.0';
 
 /**
  * The limits of `watermark.title`, in characters and seconds. The first showing may come at once or up to an hour in;
@@ -105,10 +112,25 @@ export const LIBRARY_KINDS = Object.freeze({
 });
 
 /**
- * The formats contract 0.3 accepts, each with the tier of its content, the engine that plays it, the kinds that may
- * use it, the graphics it needs, the extension of its data files and whether it may appear on `track-components`.
+ * How a format may be drawn on `track-components` (contract 0.7); a format with `trackComponents: false` runs in the
+ * studio only. `chunked`: the host draws any frame on its own, so pre-render may split a track into chunks across
+ * threads, and the element's state must be none or smoothing. `baked`: the host renders the whole track once, in order
+ * and from the track's own decoded audio, before the track airs, so a sequential state and waveform audio are allowed.
+ */
+export const TRACK_COMPONENT_MODES = Object.freeze(['chunked', 'baked']);
+
+/**
+ * The formats contract 0.7 accepts, each with the tier of its content, the engine that plays it, the kinds that may
+ * use it, the graphics it needs, the extension of its data files (null when it has none), whether an element plays
+ * presets in it, how it may appear on `track-components` (a `TRACK_COMPONENT_MODES` value, or false) and whether only a
+ * package shipped inside SavePoint may use it.
+ *
  * `butterchurn-eel` is Butterchurn 3 preset JSON whose equations travel as EEL source, run by SavePoint's WASM-only
- * engine copy; the JavaScript preset form is refused.
+ * engine copy; the JavaScript preset form is refused. Since contract 0.7 it is baked on `track-components`.
+ *
+ * `canvas2d-builtin` (contract 0.7) is one of SavePoint's own renderers, drawn on the 2D canvas the host shares between
+ * its pre-render workers and the browser. The package carries no code: `runtime.renderer` names a renderer the host
+ * already ships, so only a package shipped inside SavePoint may use the format.
  */
 export const FORMATS = Object.freeze({
   'butterchurn-eel': Object.freeze({
@@ -117,12 +139,24 @@ export const FORMATS = Object.freeze({
     kinds: Object.freeze(['visualizer', 'preset-pack']),
     graphics: 'webgl2',
     extension: '.json',
-    trackComponents: false,
+    presets: true,
+    trackComponents: 'baked',
+    bundledOnly: false,
+  }),
+  'canvas2d-builtin': Object.freeze({
+    tier: 1,
+    engine: 'canvas2d@1',
+    kinds: Object.freeze(['visualizer', 'animation', 'overlay']),
+    graphics: 'canvas2d',
+    extension: null,
+    presets: false,
+    trackComponents: 'chunked',
+    bundledOnly: true,
   }),
 });
 
 /** Engine names this contract knows, with the one major each supports. */
-export const ENGINES = Object.freeze({ butterchurn: 3 });
+export const ENGINES = Object.freeze({ butterchurn: 3, canvas2d: 1 });
 
 /** The host sources a parameter may draw options from in contract 0.3. */
 export const HOST_SOURCES = Object.freeze(['presets']);

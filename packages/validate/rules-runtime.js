@@ -1,11 +1,13 @@
 /**
  * @module rules-runtime
- * Per-element rules (EL-001 M5 to M8 and M10): kind against format, tier and engine, surfaces and libraries, the
- * state class, inputs and outputs on track-components, compute requirements, the watermark block and first-party
- * fields. The manifest has passed the schema before these run.
+ * Per-element rules (EL-001 M5 to M8 and M10): kind against format, tier and engine, SavePoint's built-in renderers,
+ * surfaces and libraries, the state class, inputs and outputs on track-components, compute requirements, the watermark
+ * block and first-party fields. The manifest has passed the schema before these run.
  */
 
-import { CONTRACT_VERSION, FIRST_PARTY_NAMESPACE, FORMATS, LIBRARY_KINDS, RESERVED_KINDS, WATERMARK_TITLE_SINCE } from './contract.js';
+import {
+  CONTRACT_VERSION, FIRST_PARTY_NAMESPACE, FORMATS, LIBRARY_KINDS, RESERVED_KINDS, TRACK_LAYOUTS_SINCE, WATERMARK_TITLE_SINCE,
+} from './contract.js';
 import { sdkReaches } from './rules-identity.js';
 
 const ELEMENT_TITLE = 'element-title';
@@ -17,13 +19,14 @@ const PRESET_PACK_ONLY = ['presetFormat', 'provenance', 'presets'];
 /**
  * Run the element rules on every element of a schema-valid manifest.
  * @param {object} manifest
+ * @param {{bundled?: boolean}} [options] the validator's options; `bundled` says the package ships inside SavePoint
  * @returns {object[]} failures
  */
-export function checkElements(manifest) {
-  return manifest.elements.flatMap((element, i) => checkElement(manifest, element, joinPath('elements', i)));
+export function checkElements(manifest, options = {}) {
+  return manifest.elements.flatMap((element, i) => checkElement(manifest, element, joinPath('elements', i), options));
 }
 
-function checkElement(manifest, element, base) {
+function checkElement(manifest, element, base, options) {
   if (RESERVED_KINDS.includes(element.kind)) {
     return [failure('kind-reserved', joinPath(base, 'kind'),
       `${base}.kind "${element.kind}" is reserved for a later contract and refused by contract ${CONTRACT_VERSION}.`)];
@@ -35,8 +38,9 @@ function checkElement(manifest, element, base) {
   }
   return [
     ...checkRuntime(element, format, base),
+    ...checkBuiltIn(manifest, element, format, base, options),
     ...checkSurfaces(element, format, base),
-    ...checkTrackComponents(element, base),
+    ...checkTrackComponents(manifest, element, format, base),
     ...checkRequires(element, format, base),
     ...checkWatermark(element, base, manifest),
     ...checkFirstParty(manifest, element, base),
@@ -66,10 +70,38 @@ function checkRuntime(element, format, base) {
     for (const field of PRESET_PACK_ONLY) {
       if (element[field] === undefined) out.push(failure('field-missing', joinPath(base, field), `${base} needs the field "${field}".`));
     }
+  } else if (!format.presets) {
+    if (element.renders !== undefined) out.push(notAllowed(base, 'renders', `an element whose format "${runtime.format}" plays no presets`));
   } else if (!element.renders?.includes(runtime.format)) {
     out.push(failure('renders-mismatch', joinPath(base, 'renders'),
       `${base}.renders must list "${runtime.format}", the format this element plays.`));
   }
+  return out;
+}
+
+/**
+ * A format drawn by a renderer SavePoint ships (contract 0.7): the element names the renderer, carries no data file,
+ * and only a first-party package shipped inside SavePoint may use it. Every other format refuses `runtime.renderer`.
+ */
+function checkBuiltIn(manifest, element, format, base, { bundled }) {
+  const runtime = element.runtime;
+  if (!format.bundledOnly) {
+    return runtime.renderer === undefined ? [] : [notAllowed(`${base}.runtime`, 'renderer', `the format "${runtime.format}"`)];
+  }
+  const out = [];
+  const at = subPath(base, 'runtime.format');
+  if (!bundled || manifest.publisher !== FIRST_PARTY_NAMESPACE) {
+    out.push(failure('first-party-only', at,
+      `${base}.runtime.format "${runtime.format}" draws with a renderer built into SavePoint, so only a package shipped inside SavePoint may use it.`));
+  }
+  if (!sdkReaches(manifest.sdk, TRACK_LAYOUTS_SINCE)) {
+    out.push(failure('field-not-allowed', at, `${base}.runtime.format "${runtime.format}" needs a package that declares contract 0.7 or later. Raise sdk.`));
+  }
+  if (runtime.renderer === undefined) {
+    out.push(failure('field-missing', subPath(base, 'runtime.renderer'),
+      `${base}.runtime needs the field "renderer", the name of the SavePoint renderer this element draws with.`));
+  }
+  if (runtime.main !== undefined) out.push(notAllowed(`${base}.runtime`, 'main', `the format "${runtime.format}", which has no data file`));
   return out;
 }
 
@@ -107,9 +139,20 @@ function checkSurfaces(element, format, base) {
   return out;
 }
 
-function checkTrackComponents(element, base) {
+function checkTrackComponents(manifest, element, format, base) {
   if (!element.surfaces.includes('track-components')) return [];
   const out = [];
+  if (element.outputs?.includes('audio')) {
+    out.push(failure('output-not-allowed', joinPath(base, 'outputs'), `${base}.outputs "audio" is accepted on studio-source only.`));
+  }
+  if (format.trackComponents === 'baked') {
+    // Baked before the track airs, in order, from the track's own decoded audio: no chunks, so any state and waveform.
+    if (!sdkReaches(manifest.sdk, TRACK_LAYOUTS_SINCE)) {
+      out.push(failure('surface-not-allowed', joinPath(base, 'surfaces'),
+        `${base}.surfaces may include track-components for the format "${element.runtime.format}" from contract 0.7, which bakes it before the track airs. Raise sdk, or keep the element in the studio.`));
+    }
+    return out;
+  }
   if (element.state === 'sequential') {
     out.push(failure('state-not-allowed', joinPath(base, 'state'),
       `${base}.state "sequential" is refused on track-components, where frames are drawn in chunks on several threads. Use none or smoothing.`));
@@ -117,9 +160,6 @@ function checkTrackComponents(element, base) {
   if (element.inputs?.audio?.includes('waveform')) {
     out.push(failure('input-not-allowed', subPath(base, 'inputs.audio'),
       `${base}.inputs.audio cannot include waveform on track-components; the server has no time-domain audio. Use levels or spectrum.`));
-  }
-  if (element.outputs?.includes('audio')) {
-    out.push(failure('output-not-allowed', joinPath(base, 'outputs'), `${base}.outputs "audio" is accepted on studio-source only.`));
   }
   return out;
 }

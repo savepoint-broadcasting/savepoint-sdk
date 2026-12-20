@@ -65,8 +65,8 @@
       "pattern": "^[a-z][a-z0-9-]{0,31}@(0|[1-9][0-9]{0,3})$"
     },
     "formatId": {
-      "description": "A format from the contract's closed list. Contract 0.1 has one: butterchurn-eel.",
-      "enum": ["butterchurn-eel"]
+      "description": "A format from the contract's closed list: butterchurn-eel, and since contract 0.7 canvas2d-builtin.",
+      "enum": ["butterchurn-eel", "canvas2d-builtin"]
     },
     "path": {
       "description": "A relative path inside the package with forward slashes. The validator applies the path rules.",
@@ -263,7 +263,13 @@
         },
         "format": { "$ref": "#/$defs/formatId" },
         "engine": { "$ref": "#/$defs/engineRef" },
-        "main": { "$ref": "#/$defs/path" }
+        "main": { "$ref": "#/$defs/path" },
+        "renderer": {
+          "description": "For canvas2d-builtin only (contract 0.7): the name of a renderer SavePoint ships.",
+          "type": "string",
+          "maxLength": 48,
+          "pattern": "^[a-z][a-z0-9-]{0,47}$"
+        }
       }
     },
     "requires": {

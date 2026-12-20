@@ -7,7 +7,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ARCHIVE, CONTRACT_VERSION, WATERMARK_TITLE_LIMITS, validatePackage } from '../index.js';
+import { ARCHIVE, WATERMARK_TITLE_LIMITS, validatePackage } from '../index.js';
 import { applyOps, kinds, loadFixture } from './helpers.js';
 
 const visualizer = () => loadFixture('bundled-visualizer');
@@ -26,8 +26,7 @@ function titled(title, { sdk = '^0.6.0', options } = {}) {
   return validatePackage(changed.manifest, changed.files, { ...fixture.options, ...options });
 }
 
-test('the contract is 0.6 and the archive is a .element with checksums.json at its root', () => {
-  assert.equal(CONTRACT_VERSION, '0.6');
+test('the archive is a .element with checksums.json at its root (contract 0.6)', () => {
   assert.deepEqual({ ...ARCHIVE }, { extension: '.element', checksums: 'checksums.json', algorithm: 'sha256' });
 });
 

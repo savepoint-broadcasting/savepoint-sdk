@@ -15,6 +15,8 @@ export declare const DOUBLE_PRESETS_SINCE: string;
 export declare const DOUBLE_PATTERNS: readonly string[];
 /** The contract that added watermark.title, and its limits in characters and seconds. */
 export declare const WATERMARK_TITLE_SINCE: string;
+export declare const TRACK_LAYOUTS_SINCE: string;
+export declare const TRACK_COMPONENT_MODES: readonly string[];
 export declare const WATERMARK_TITLE_LIMITS: Readonly<{
   maxTextLength: number;
   maxFirstDelaySeconds: number;

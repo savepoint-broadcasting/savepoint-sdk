@@ -1,0 +1,18 @@
+{
+  "package": {
+    "name": "Example track element",
+    "description": "A conformance fixture: one title card drawn by a renderer SavePoint ships, for track layouts."
+  },
+  "element": {
+    "title-card": {
+      "name": "Title card",
+      "description": "Shows the title and artist of the track on air.",
+      "params": {
+        "text_color": { "label": "Text color" },
+        "font_size": { "label": "Font size" },
+        "show_artist": { "label": "Show the artist" }
+      },
+      "groups": { "text": "Text" }
+    }
+  }
+}

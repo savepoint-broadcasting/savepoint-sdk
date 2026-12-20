@@ -18,7 +18,8 @@
  */
 
 import {
-  ARCHIVE, CONTRACT_SEMVER, CONTRACT_VERSION, ENGINES, FORMATS, LIMITS, LOCALES, OFFER_BODY_TOKEN, READS_EARLIER, WATERMARK_TITLE_LIMITS,
+  ARCHIVE, CONTRACT_SEMVER, CONTRACT_VERSION, ENGINES, FORMATS, LIMITS, LOCALES, OFFER_BODY_TOKEN, READS_EARLIER, TRACK_COMPONENT_MODES,
+  TRACK_LAYOUTS_SINCE, WATERMARK_TITLE_LIMITS,
 } from './contract.js';
 import { ERROR_KINDS, failure, result, where } from './failures.js';
 import { checkIdentity } from './rules-identity.js';
@@ -37,7 +38,8 @@ export {
 export { checkNames, NAMES_V0 } from './names.js';
 
 export {
-  ARCHIVE, CONTRACT_SEMVER, CONTRACT_VERSION, ENGINES, ERROR_KINDS, FORMATS, LIMITS, LOCALES, OFFER_BODY_TOKEN, READS_EARLIER, WATERMARK_TITLE_LIMITS,
+  ARCHIVE, CONTRACT_SEMVER, CONTRACT_VERSION, ENGINES, ERROR_KINDS, FORMATS, LIMITS, LOCALES, OFFER_BODY_TOKEN, READS_EARLIER,
+  TRACK_COMPONENT_MODES, TRACK_LAYOUTS_SINCE, WATERMARK_TITLE_LIMITS,
 };
 export { MANIFEST_SCHEMA, PARAMETERS_SCHEMA, STRINGS_SCHEMA, STRINGS_SCHEMA_ID };
 
@@ -84,7 +86,7 @@ function manifestFailures(manifest, options) {
   if (schemaFailures.length) return schemaFailures;
   return [
     ...checkIdentity(manifest, options),
-    ...checkElements(manifest),
+    ...checkElements(manifest, options),
     ...manifest.elements.flatMap((element, i) => (element.settings ? checkSettings(element.settings, `elements[${i}].settings`) : [])),
     ...checkRights(manifest),
     ...checkNamedPaths(manifest),

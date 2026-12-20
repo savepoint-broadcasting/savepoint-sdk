@@ -71,17 +71,28 @@ export interface PackageFile {
   content?: string | Uint8Array;
 }
 
+/** How a format may be drawn on track-components (contract 0.7); false means it runs in the studio only. */
+export type TrackComponentMode = 'chunked' | 'baked';
+
 export interface FormatRule {
   readonly tier: 0 | 1 | 2;
   readonly engine: string;
   readonly kinds: ReadonlyArray<string>;
   readonly graphics: string;
-  readonly extension: string;
-  readonly trackComponents: boolean;
+  /** The extension of the format's data files, or null for a format with none (canvas2d-builtin). */
+  readonly extension: string | null;
+  /** Whether an element plays presets in this format, and so lists it in renders. */
+  readonly presets: boolean;
+  readonly trackComponents: TrackComponentMode | false;
+  /** Whether only a first-party package shipped inside SavePoint may use the format. */
+  readonly bundledOnly: boolean;
 }
 
-export declare const CONTRACT_VERSION: '0.6';
-export declare const CONTRACT_SEMVER: '0.6.0';
+export declare const CONTRACT_VERSION: '0.7';
+export declare const CONTRACT_SEMVER: '0.7.0';
+/** The contract that added canvas2d-builtin and baked formats on track-components. */
+export declare const TRACK_LAYOUTS_SINCE: '0.7.0';
+export declare const TRACK_COMPONENT_MODES: ReadonlyArray<TrackComponentMode>;
 /** Earlier contracts this one still reads, as semver versions (a package written for one loads unchanged). */
 export declare const READS_EARLIER: ReadonlyArray<string>;
 /** The one token a strings file may hold, and only in an element's offer.body (contract 0.3). */
