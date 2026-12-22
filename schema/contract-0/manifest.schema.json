@@ -157,7 +157,11 @@
       "properties": {
         "source": { "enum": ["savepoint", "vendor-signed", "external"] },
         "keyId": { "type": "string", "maxLength": 128, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$" },
-        "display": { "$ref": "#/$defs/shortText" }
+        "display": { "$ref": "#/$defs/shortText" },
+        "sold": {
+          "description": "How the package is sold (contract 0.7): free; free-version, free with a watermark a purchase lifts; or premium-only, used only under a purchase. Without it the host reads the watermark: a package with one a purchase lifts has a free version, any other is free.",
+          "enum": ["free", "free-version", "premium-only"]
+        }
       }
     },
     "vendorFulfilment": {

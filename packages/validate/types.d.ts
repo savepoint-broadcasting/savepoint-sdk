@@ -53,10 +53,14 @@ export interface Terms {
   acceptAtInstall: boolean;
 }
 
-export type Entitlement =
+export type Entitlement = (
   | { source: 'savepoint' }
   | { source: 'vendor-signed'; keyId: string }
-  | { source: 'external'; display: string };
+  | { source: 'external'; display: string }
+) & { sold?: Sold };
+
+/** How a package is sold (contract 0.7). Absent: read from the watermark, as contract.js SOLD says. */
+export type Sold = 'free' | 'free-version' | 'premium-only';
 
 export interface VendorFulfilment {
   kind: 'licence-code';

@@ -50,6 +50,17 @@ export const WATERMARK_TITLE_SINCE = '0.6.0';
 export const TRACK_LAYOUTS_SINCE = '0.7.0';
 
 /**
+ * How a package is sold (`rights.entitlement.sold`, contract 0.7). `free` costs nothing. `free-version` is free with a
+ * watermark that a purchase lifts. `premium-only` has no free version: a host uses its elements only under a purchase.
+ * The field is optional. A host reads a package without it from its watermark: one with a watermark a purchase lifts has
+ * a free version, and any other is free.
+ */
+export const SOLD = Object.freeze(['free', 'free-version', 'premium-only']);
+
+/** The contract that added `rights.entitlement.sold`. A package's `sdk` range must reach it for the package to say it. */
+export const SOLD_SINCE = '0.7.0';
+
+/**
  * The limits of `watermark.title`, in characters and seconds. The first showing may come at once or up to an hour in;
  * the title returns at most once a minute and at least once a day.
  */

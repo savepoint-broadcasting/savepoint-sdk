@@ -1,9 +1,12 @@
 /**
  * @module rules-rights
- * Rights and provenance rules (EL-001 M10 and M12): attribution text, the entitlement source and its fields, the
- * vendor fulfilment block, each preset's licence record, and the plain-text rule for texts a host shows.
+ * Rights and provenance rules (EL-001 M10 and M12): attribution text, the entitlement source and its fields, how the
+ * package is sold against its watermarks, the vendor fulfilment block, each preset's licence record, and the plain-text
+ * rule for texts a host shows.
  */
 
+import { SOLD_SINCE } from './contract.js';
+import { sdkReaches } from './rules-identity.js';
 import { failure, joinPath, subPath } from './failures.js';
 import { caseKey } from './paths.js';
 import { plainTextProblem } from './text.js';
@@ -21,6 +24,7 @@ export function checkRights(manifest) {
       'rights.terms.attribution requires attribution, so add the exact text to show as attribution.text.'));
   }
   out.push(...checkEntitlement(rights.entitlement));
+  out.push(...checkSold(manifest));
   if (rights.vendorFulfilment && rights.entitlement.source !== 'savepoint') {
     out.push(failure('fulfilment-source', 'rights.vendorFulfilment',
       'rights.vendorFulfilment is accepted only with the entitlement source "savepoint", where the store makes the sale.'));
@@ -49,6 +53,27 @@ function checkEntitlement(entitlement) {
     }
   }
   return out;
+}
+
+/**
+ * rights.entitlement.sold (contract 0.7) must agree with the watermarks: a free version is a watermark the store lifts,
+ * and a package that is free, or premium only, draws none, since a purchase would have nothing to lift or no free
+ * version to mark.
+ */
+function checkSold(manifest) {
+  const sold = manifest.rights.entitlement.sold;
+  if (sold === undefined) return [];
+  const path = 'rights.entitlement.sold';
+  if (!sdkReaches(manifest.sdk, SOLD_SINCE)) {
+    return [failure('field-not-allowed', path, `${path} needs a package that declares contract 0.7 or later. Raise sdk, or remove the field.`)];
+  }
+  const applies = manifest.elements.flatMap((element, i) => (element.watermark?.applies === true ? [{ i, removedBy: element.watermark.removedBy }] : []));
+  if (sold === 'free-version') {
+    return applies.some((mark) => mark.removedBy === 'watermark_off') ? [] : [failure('entitlement-fields', path,
+      `${path} is "free-version", so one of the elements needs a watermark that applies with removedBy "watermark_off".`)];
+  }
+  return applies.map(({ i }) => failure('entitlement-fields', path,
+    `${path} is "${sold}", so elements[${i}].watermark must be { "applies": false }. A package free with a watermark is "free-version".`));
 }
 
 function checkPresetRecords(presets, base) {

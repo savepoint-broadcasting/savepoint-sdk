@@ -129,7 +129,8 @@ Beyond the schemas, which refuse every field they do not define:
   third-party element could simply not draw it. From contract 0.6 it may carry a `title`: the words, the seconds on air
   before the first showing and the seconds between showings. Without one the host draws the element's name.
 - **Rights.** Terms in English, attribution text when attribution is required, entitlement fields that match their
-  source, vendor fulfilment only on a store sale, and a licence record for every preset. A preset marked as not
+  source, how the package is sold against its watermarks, vendor fulfilment only on a store sale, and a licence record
+  for every preset. A preset marked as not
   redistributable is refused.
 - **Settings.** Parameter types `bool`, `int`, `float`, `enum`, `string`, `color`, `asset` and `action`, each with only
   the fields its type takes; defaults inside their range and on their step; groups, conditions that name declared
@@ -195,6 +196,18 @@ Beyond the schemas, which refuse every field they do not define:
   Each needs a package whose `sdk` range reaches 0.7. Visibility also chains more precisely: a parameter shown by an
   `any` is hidden by a hidden parameter only when that parameter sits in a branch that holds. No earlier package used
   `any` in `visibleWhen`, so none changes.
+- How a package is sold (since SDK 0.11.0): an optional `sold` beside the entitlement's source, one of `SOLD`.
+
+  ```json
+  "entitlement": { "source": "savepoint", "sold": "free-version" }
+  ```
+
+  `free` costs nothing. `free-version` is free with a watermark a purchase lifts, so one of its elements needs a
+  watermark that applies with `removedBy: "watermark_off"`. `premium-only` has no free version: a host uses its elements
+  only under a purchase, and none may carry a watermark, as none of a `free` package's may. The field needs a package
+  whose `sdk` range reaches 0.7 (`SOLD_SINCE`). A package without it reads as before: one with a watermark a purchase
+  lifts has a free version, and any other is free. A validator from SDK 0.10.0 refuses the field, so a package that
+  carries it needs a host and a store on 0.11.0.
 - `FORMATS` entries gain `presets` (whether an element lists the format in `renders`), `bundledOnly`, and
   `trackComponents` as `'chunked'`, `'baked'` or `false`; `extension` is null for a format with no data file.
   `ENGINES` gains `canvas2d: 1`. `TRACK_LAYOUTS_SINCE` is `0.7.0`.
