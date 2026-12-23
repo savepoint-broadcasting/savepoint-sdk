@@ -115,15 +115,18 @@ const { presetTiming } = cleanPresetTiming(layer.presetTiming);      // whole an
 
 | Field | Value | Default |
 |---|---|---|
-| `change` | `spread`: each staged preset gets one equal turn over the track. `interval`: a change every `everySeconds`, going round again until the track ends | `spread` |
+| `change` | `spread`: each staged preset gets one equal turn. `interval`: a change every `everySeconds`, going round again until the time is up | `spread` |
 | `everySeconds` | 5 to 3600, whole seconds. Used by `interval` | 20 |
 | `order` | `staged`: the list as it stands. `shuffled`: each preset once, in an order of the track's own, before any repeats | `staged` |
 | `transition` | `blend` over `blendSeconds`, or `cut` | `blend` |
 | `blendSeconds` | 0.1 to 10, in steps of 0.1. Used by `blend` | 2.7 |
 
+- **The time they share is the time the layer is shown.** For most layers that is the whole track. A layer shown from 1:10
+  to 1:50 with three presets staged gives each about 13 seconds of those 40, and `interval` counts from 1:10.
+  `presetTurns(presetTiming, count, { from, to })` gives the start of each turn in seconds of the track.
 - The number of changes is never stored. With `spread` it is one less than the presets staged.
-- A turn lasts at least 5 seconds (`PRESET_TIMING.minTurnSeconds`). Where more presets are staged than the track has room
-  for, the first ones of the order play, 5 seconds or more each.
+- A turn lasts at least 5 seconds (`PRESET_TIMING.minTurnSeconds`), counted against that same time. Where more presets are
+  staged than it has room for, the first ones of the order play, 5 seconds or more each.
 - A preset no installed pack holds stays in the list, because the pack may come back. A host skips it, and the others
   share its time.
 - A layer may hold up to 500 staged presets (`STAGED_MAX_PRESETS`); `cleanStagedPresets` answers `ok: false` past that,
@@ -246,8 +249,8 @@ Beyond the schemas, which refuse every field they do not define:
   lifts has a free version, and any other is free. A validator from SDK 0.10.0 refuses the field, so a package that
   carries it needs a host and a store on 0.11.0.
 - Presets staged on a track layout (since SDK 0.12.0): `presetTiming`, a host field of a layer's record, with
-  `cleanPresetTiming`, `cleanStagedPresets`, `defaultPresetTiming`, `stagedParameter`, `PRESET_TIMING` and
-  `STAGED_MAX_PRESETS`. See "Presets staged on a track layout, and when they change". No package changes for it, and no
+  `cleanPresetTiming`, `cleanStagedPresets`, `defaultPresetTiming`, `presetTurns`, `stagedParameter`,
+  `PRESET_TIMING` and `STAGED_MAX_PRESETS`. See "Presets staged on a track layout, and when they change". No package changes for it, and no
   package can declare it.
 - `FORMATS` entries gain `presets` (whether an element lists the format in `renders`), `bundledOnly`, and
   `trackComponents` as `'chunked'`, `'baked'` or `false`; `extension` is null for a format with no data file.

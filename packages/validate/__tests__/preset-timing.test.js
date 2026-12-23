@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
-  CONTRACT_VERSION, cleanPresetTiming, cleanStagedPresets, defaultPresetTiming, PRESET_TIMING, STAGED_MAX_PRESETS, stagedParameter,
+  CONTRACT_VERSION, cleanPresetTiming, cleanStagedPresets, defaultPresetTiming, PRESET_TIMING, presetTurns, STAGED_MAX_PRESETS, stagedParameter,
 } from '../index.js';
 import { PRESET_ID_MAX_LENGTH } from '../contract.js';
 import { loadFixture } from './helpers.js';
@@ -41,6 +41,22 @@ for (const vector of VECTORS.staged) {
     assert.deepEqual(pairs(findings), vector.findings);
   });
 }
+
+for (const vector of VECTORS.turns) {
+  test(`turns: ${vector.name}`, () => {
+    const [from, to] = vector.shown;
+    assert.deepEqual(presetTurns({ ...VECTORS.defaults, ...vector.timing }, vector.count, { from, to }), vector.starts);
+  });
+}
+
+test('every turn has its five seconds inside the time the layer is shown', () => {
+  for (const change of PRESET_TIMING.change) {
+    for (const [from, to] of [[0, 61], [12.5, 99], [70, 110], [170, 180], [0.1 * 187, 0.35 * 187]]) {
+      const starts = presetTurns({ change, everySeconds: 7 }, 9, { from, to });
+      starts.forEach((start, i) => assert.ok(start >= from - 0.001 && (starts[i + 1] ?? to) - start >= 4.998, `${change} ${from} to ${to}, turn ${i}`));
+    }
+  }
+});
 
 test('numbers that are not finite become their default', () => {
   const { presetTiming, findings } = cleanPresetTiming({ ...VECTORS.defaults, everySeconds: NaN, blendSeconds: Infinity });

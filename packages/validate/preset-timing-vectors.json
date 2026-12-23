@@ -1,5 +1,5 @@
 {
-  "about": "Shared cases for a layer's staged presets and their timing (preset-timing.js). The SDK's own tests and a host's tests run the same file, so a host and the SDK agree value for value. A finding is its field, or its place in the list, and its reason.",
+  "about": "Shared cases for a layer's staged presets and their timing (preset-timing.js). The SDK's own tests and a host's tests run the same file, so a host and the SDK agree value for value. `turns` are the starts of each turn, in seconds of the track, over the time the layer is shown (`shown`, from and to). A finding is its field, or its place in the list, and its reason.",
   "defaults": { "change": "spread", "everySeconds": 20, "order": "staged", "transition": "blend", "blendSeconds": 2.7 },
   "timing": [
     { "name": "a whole record is kept as it is",
@@ -40,5 +40,19 @@
       "presets": ["com.example.pack.main/a", "com.example.pack.main/b"],
       "findings": [["1", "replaced"], ["2", "replaced"], ["3", "replaced"], ["4", "replaced"]] },
     { "name": "something else is an empty list", "saved": "com.example.pack.main/a", "presets": [], "findings": [] }
+  ],
+  "turns": [
+    { "name": "spread over a whole track", "timing": { "change": "spread" }, "count": 3, "shown": [0, 180], "starts": [0, 60, 120] },
+    { "name": "spread over the part of the track the layer is shown for", "timing": { "change": "spread" }, "count": 3, "shown": [70, 110], "starts": [70, 83.333, 96.667] },
+    { "name": "a layer that comes in late and stays to the end", "timing": { "change": "spread" }, "count": 2, "shown": [30, 180], "starts": [30, 105] },
+    { "name": "the shortest turn counts against the time the layer is shown", "timing": { "change": "spread" }, "count": 12, "shown": [70, 110], "starts": [70, 75, 80, 85, 90, 95, 100, 105] },
+    { "name": "every few seconds counts from the moment the layer appears", "timing": { "change": "interval", "everySeconds": 15 }, "count": 2, "shown": [70, 130], "starts": [70, 85, 100, 115] },
+    { "name": "every few seconds, a last turn under five seconds is not started", "timing": { "change": "interval", "everySeconds": 15 }, "count": 2, "shown": [70, 119], "starts": [70, 85, 100] },
+    { "name": "every few seconds, a last turn of five seconds is", "timing": { "change": "interval", "everySeconds": 15 }, "count": 2, "shown": [70, 120], "starts": [70, 85, 100, 115] },
+    { "name": "a length from percentages, a hair under three turns", "timing": { "change": "spread" }, "count": 3, "shown": [15.000000000000002, 30], "starts": [15, 20, 25] },
+    { "name": "one preset has the whole time", "timing": { "change": "interval", "everySeconds": 5 }, "count": 1, "shown": [70, 110], "starts": [70] },
+    { "name": "a time too short for two turns", "timing": { "change": "spread" }, "count": 3, "shown": [70, 78], "starts": [70] },
+    { "name": "a layer with no time of its own", "timing": { "change": "spread" }, "count": 3, "shown": [180, 180], "starts": [180] },
+    { "name": "nothing to show", "timing": { "change": "spread" }, "count": 0, "shown": [0, 180], "starts": [] }
   ]
 }

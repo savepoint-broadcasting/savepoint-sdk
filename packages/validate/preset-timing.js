@@ -9,13 +9,14 @@
  *
  *   presetTiming: { change, everySeconds, order, transition, blendSeconds }
  *
- * - `change`: `spread` gives each staged preset one equal turn over the track, so the number of changes follows from what
- *   is staged and is never stored. `interval` changes every `everySeconds`, and goes round again until the track ends.
+ * - `change`: `spread` gives each staged preset one equal turn, so the number of changes follows from what is staged and is
+ *   never stored. `interval` changes every `everySeconds`, and goes round again until the time is up.
  * - `order`: `staged` plays the list as it stands; `shuffled` plays each preset once, in an order of the track's own,
  *   before any repeats.
  * - `transition`: `blend` over `blendSeconds`, or `cut`.
- * A turn lasts at least PRESET_TIMING.minTurnSeconds. Where more presets are staged than the track has room for, the first
- * ones of the order play.
+ * The time they share is the time the layer is shown: the whole track, or the part of it the host shows the layer for
+ * (`presetTurns`). A turn lasts at least PRESET_TIMING.minTurnSeconds. Where more presets are staged than that time has
+ * room for, the first ones of the order play.
  *
  * A layer without the field is not staged by hand, and a host plays it by the element's own settings. Pure, like the rest
  * of the validator.
@@ -92,6 +93,34 @@ export function cleanStagedPresets(saved) {
   }
   const tooMany = presets.length > STAGED_MAX_PRESETS;
   return { ok: !tooMany, presets: tooMany ? presets.slice(0, STAGED_MAX_PRESETS) : presets, findings, tooMany };
+}
+
+const thousandths = (seconds) => Math.round(seconds * 1000) / 1000;
+
+/**
+ * When each turn of a layer's staged presets starts, in seconds of the track, to a thousandth: the first as the layer
+ * appears, then each change. A layer shown for only part of the track shares out that part: `spread` divides it, and
+ * `interval` counts from the moment the layer appears. A last turn shorter than PRESET_TIMING.minTurnSeconds is not
+ * started, so the one before it runs on.
+ * @param {{change: 'spread'|'interval', everySeconds: number}} timing the layer's timing, cleaned
+ * @param {number} count how many staged presets can be shown
+ * @param {{from: number, to: number}} shown the seconds of the track the layer is shown from and to
+ * @returns {number[]} empty for no presets; one turn for one preset, or for a layer with no time of its own
+ */
+export function presetTurns({ change, everySeconds }, count, { from, to }) {
+  if (!(count > 0)) return [];
+  const starts = [thousandths(from)];
+  const length = to - from;
+  if (count < 2 || !(length > 0)) return starts;
+  // A length worked out from percentages can fall a hair short of a whole number of turns.
+  const hair = 1e-6;
+  if (change === 'interval') {
+    for (let turn = 1; length - turn * everySeconds >= PRESET_TIMING.minTurnSeconds - hair; turn += 1) starts.push(thousandths(from + turn * everySeconds));
+    return starts;
+  }
+  const turns = Math.min(count, Math.max(1, Math.floor(length / PRESET_TIMING.minTurnSeconds + hair)));
+  for (let turn = 1; turn < turns; turn += 1) starts.push(thousandths(from + (length * turn) / turns));
+  return starts;
 }
 
 /**
