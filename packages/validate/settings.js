@@ -27,7 +27,8 @@ const isPlainObject = (value) => value !== null && typeof value === 'object' && 
 const same = (a, b) => (a === b ? true : JSON.stringify(a) === JSON.stringify(b));
 const stored = (param) => param.type !== 'action';
 
-function finding(param, reason, from, to) {
+/** One entry of a findings list. */
+export function finding(param, reason, from, to) {
   return { param, reason, from: from === undefined ? null : from, to: to === undefined ? null : to };
 }
 
@@ -246,7 +247,8 @@ function fit(param, value) {
   }
 }
 
-function fitNumber(param, value) {
+/** A number kept within a parameter's range and put on its step. */
+export function fitNumber(param, value) {
   let n = Math.min(Math.max(value, param.min), param.max);
   const step = param.type === 'int' ? (param.step ?? 1) : param.step;
   if (step !== undefined) {
@@ -291,7 +293,8 @@ export function validateValues(settings, config) {
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/;
 
-const isPresetId = (id) => id.length > 0 && id.length <= PRESET_ID_MAX_LENGTH && !CONTROL_CHARACTERS.test(id);
+/** Whether a string is a well-formed preset id. A list of them holds up to STAGED_MAX_PRESETS (preset-timing.js). */
+export const isPresetId = (id) => typeof id === 'string' && id.length > 0 && id.length <= PRESET_ID_MAX_LENGTH && !CONTROL_CHARACTERS.test(id);
 
 /**
  * Clean the opacities a layer keeps for single presets, before a host saves them. The map stands beside `config` in the

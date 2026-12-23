@@ -227,6 +227,24 @@ export const PRESET_OPACITY_MAX_PRESETS = 500;
 /** The longest preset id a saved layer may name: the preset pack's element id, a slash and the preset's own id. */
 export const PRESET_ID_MAX_LENGTH = 200;
 
+/** How many presets one layer may hold staged. */
+export const STAGED_MAX_PRESETS = 500;
+
+/**
+ * The timing of a layer's staged presets on track layouts (`presetTiming`, a host field beside the layer's `config`;
+ * preset-timing.js, SDK 0.12.0): the values each choice takes, the range, step and default of each time in seconds, and
+ * the shortest turn a preset gets. The first value of each choice is its default. There is no count of changes: a host
+ * works it out from what is staged.
+ */
+export const PRESET_TIMING = Object.freeze({
+  change: Object.freeze(['spread', 'interval']),
+  order: Object.freeze(['staged', 'shuffled']),
+  transition: Object.freeze(['blend', 'cut']),
+  everySeconds: Object.freeze({ min: 5, max: 3600, step: 1, default: 20 }),
+  blendSeconds: Object.freeze({ min: 0.1, max: 10, step: 0.1, default: 2.7 }),
+  minTurnSeconds: 5,
+});
+
 /** How deeply conditions may nest. */
 export const CONDITION_MAX_DEPTH = 4;
 

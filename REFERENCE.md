@@ -98,7 +98,42 @@ A key is the preset's qualified id, `<pack element id>/<preset id>`, of at most 
 from 0 to 100; others are rounded and kept within it, and an entry that is not a number is left out. One layer may name up
 to 500 presets, and `ok` is false only past that. An id no installed pack holds is kept, because the pack may come back.
 
-`packages/validate/settings-vectors.json` holds shared cases; the SDK's tests run it, and so can a host's browser check.
+### Presets staged on a track layout, and when they change
+
+Since SDK 0.12.0. A layer on a track layout may have its presets staged by hand. The staged list is the element's own
+list of presets: the first parameter with `"type": "asset"`, `"source": "presets"` and `"multiple": true`, which
+`stagedParameter(settings)` names. When they change is a host field of the layer's record, `presetTiming`, beside
+`config`. An element declares nothing for it and receives nothing, so every visualizer has it without a new release.
+
+```js
+import { cleanPresetTiming, cleanStagedPresets, stagedParameter } from './packages/validate/index.js';
+
+const list = stagedParameter(settings);                              // 'playlist'
+const { presets } = cleanStagedPresets(layer.config[list]);          // well-formed ids, each once, in order
+const { presetTiming } = cleanPresetTiming(layer.presetTiming);      // whole and within its limits, or null
+```
+
+| Field | Value | Default |
+|---|---|---|
+| `change` | `spread`: each staged preset gets one equal turn over the track. `interval`: a change every `everySeconds`, going round again until the track ends | `spread` |
+| `everySeconds` | 5 to 3600, whole seconds. Used by `interval` | 20 |
+| `order` | `staged`: the list as it stands. `shuffled`: each preset once, in an order of the track's own, before any repeats | `staged` |
+| `transition` | `blend` over `blendSeconds`, or `cut` | `blend` |
+| `blendSeconds` | 0.1 to 10, in steps of 0.1. Used by `blend` | 2.7 |
+
+- The number of changes is never stored. With `spread` it is one less than the presets staged.
+- A turn lasts at least 5 seconds (`PRESET_TIMING.minTurnSeconds`). Where more presets are staged than the track has room
+  for, the first ones of the order play, 5 seconds or more each.
+- A preset no installed pack holds stays in the list, because the pack may come back. A host skips it, and the others
+  share its time.
+- A layer may hold up to 500 staged presets (`STAGED_MAX_PRESETS`); `cleanStagedPresets` answers `ok: false` past that,
+  with the first 500.
+- A layer without `presetTiming` is not staged by hand. A host plays it by the element's own settings, as before.
+- `cleanPresetTiming` fills a missing field (`filled`), moves a time into its range and onto its step (`clamped`), and
+  gives any other misfit its default (`replaced`).
+
+`packages/validate/settings-vectors.json` and `packages/validate/preset-timing-vectors.json` hold shared cases; the SDK's
+tests run them, and so can a host's own.
 
 ## What contract 0.7 checks
 
@@ -210,6 +245,10 @@ Beyond the schemas, which refuse every field they do not define:
   whose `sdk` range reaches 0.7 (`SOLD_SINCE`). A package without it reads as before: one with a watermark a purchase
   lifts has a free version, and any other is free. A validator from SDK 0.10.0 refuses the field, so a package that
   carries it needs a host and a store on 0.11.0.
+- Presets staged on a track layout (since SDK 0.12.0): `presetTiming`, a host field of a layer's record, with
+  `cleanPresetTiming`, `cleanStagedPresets`, `defaultPresetTiming`, `stagedParameter`, `PRESET_TIMING` and
+  `STAGED_MAX_PRESETS`. See "Presets staged on a track layout, and when they change". No package changes for it, and no
+  package can declare it.
 - `FORMATS` entries gain `presets` (whether an element lists the format in `renders`), `bundledOnly`, and
   `trackComponents` as `'chunked'`, `'baked'` or `false`; `extension` is null for a format with no data file.
   `ENGINES` gains `canvas2d: 1`. `TRACK_LAYOUTS_SINCE` is `0.7.0`.

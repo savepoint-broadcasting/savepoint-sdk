@@ -157,6 +157,8 @@ export declare function stringKeys(manifest: Manifest): { required: string[]; al
 
 
 export * from './settings.js';
+export * from './preset-timing.js';
+export { PRESET_TIMING, STAGED_MAX_PRESETS } from './contract.js';
 
 /** A names list (names-v0.js; published as review/names/v<N>.json). */
 export interface NamesList {
