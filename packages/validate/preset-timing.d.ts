@@ -19,9 +19,10 @@ export interface PresetTiming {
   blendSeconds: number;
   /**
    * How long each preset plays against the others, by preset id; together they fill the time the layer is shown. Absent
-   * until a length has been set.
+   * until a length has been set. A preset staged more than once has a list, one for each time it stands in the staged order,
+   * with null where it has none.
    */
-  lengths?: Record<string, number>;
+  lengths?: Record<string, number | Array<number | null>>;
 }
 
 /** The timing a newly staged layer starts with. */
@@ -30,10 +31,19 @@ export declare function defaultPresetTiming(): PresetTiming;
 /** A layer's `presetTiming`, whole and within its limits; null for a layer without one. */
 export declare function cleanPresetTiming(saved: unknown): { presetTiming: PresetTiming | null; findings: SettingsFinding[] };
 
-/** A layer's staged presets: well-formed ids, each once, in order. `ok` is false only past STAGED_MAX_PRESETS. */
+/** A layer's staged presets: well-formed ids, in order; a preset may stand in the list more than once. `ok` is false only past STAGED_MAX_PRESETS. */
 export declare function cleanStagedPresets(
   saved: unknown,
 ): { ok: boolean; presets: string[]; findings: SettingsFinding[]; tooMany: boolean };
+
+/** The length of each staged preset, in the staged order; undefined where it has none. */
+export declare function stagedLengths(lengths: PresetTiming['lengths'], presets: readonly string[]): Array<number | undefined>;
+
+/** `lengths` for presets staged in this order with these lengths; null when none has one. */
+export declare function lengthsByPreset(
+  presets: readonly string[],
+  own: ReadonlyArray<number | null | undefined>,
+): NonNullable<PresetTiming['lengths']> | null;
 
 /**
  * When each turn of `count` staged presets starts, in seconds of the track: the first as the layer appears (`shown.from`),

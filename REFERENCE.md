@@ -109,7 +109,7 @@ list of presets: the first parameter with `"type": "asset"`, `"source": "presets
 import { cleanPresetTiming, cleanStagedPresets, stagedParameter } from './packages/validate/index.js';
 
 const list = stagedParameter(settings);                              // 'playlist'
-const { presets } = cleanStagedPresets(layer.config[list]);          // well-formed ids, each once, in order
+const { presets } = cleanStagedPresets(layer.config[list]);          // well-formed ids, in order
 const { presetTiming } = cleanPresetTiming(layer.presetTiming);      // whole and within its limits, or null
 ```
 
@@ -117,10 +117,10 @@ const { presetTiming } = cleanPresetTiming(layer.presetTiming);      // whole an
 |---|---|---|
 | `change` | `spread`: each staged preset gets one equal turn. `interval`: a change every `everySeconds`, going round again until the time is up. `custom`: one turn each, as long as its share in `lengths` | `spread` |
 | `everySeconds` | 5 to 3600, whole seconds. Used by `interval` | 20 |
-| `order` | `staged`: the list as it stands. `shuffled`: each preset once, in an order of the track's own, before any repeats | `staged` |
+| `order` | `staged`: the list as it stands. `shuffled`: the whole list, in an order of the track's own, before it begins again | `staged` |
 | `transition` | `blend` over `blendSeconds`, or `cut` | `blend` |
 | `blendSeconds` | 0.1 to 10, in steps of 0.1. Used by `blend` | 2.7 |
-| `lengths` | How long each preset plays against the others, by preset id: `{ "<preset id>": 45 }`. Used by `custom` | absent |
+| `lengths` | How long each preset plays against the others, by preset id: `{ "<preset id>": 45 }`, or a list for one staged more than once. Used by `custom` | absent |
 
 - **The time they share is the time the layer is shown.** For most layers that is the whole track. A layer shown from 1:10
   to 1:50 with three presets staged gives each about 13 seconds of those 40, and `interval` counts from 1:10.
@@ -129,6 +129,10 @@ const { presetTiming } = cleanPresetTiming(layer.presetTiming);      // whole an
   shorter or longer track the presets keep their proportions. A preset without a length gets the average of the rest. Pass
   them to `presetTurns` as its fourth argument, in the order the presets play. They stay in the record while another
   `change` is chosen, and a layer that never had any gains none.
+- **A preset may be staged more than once.** Each place in the list has a turn of its own, and counts as one of the 500. Its
+  `lengths` entry is then a list, one for each time it stands in the staged order, with null where it has none:
+  `{ "<preset id>": [45, 12, 30] }`. `stagedLengths(presetTiming.lengths, presets)` reads them in the staged order, and
+  `lengthsByPreset(presets, lengths)` writes them back. Where the same preset plays twice in a row, a host lets it run on.
 - The number of changes is never stored. With `spread` and `custom` it is one less than the presets staged.
 - A turn lasts at least 5 seconds (`PRESET_TIMING.minTurnSeconds`), or 1 second with `custom`
   (`PRESET_TIMING.minLengthSeconds`), counted against that same time. Where more presets are

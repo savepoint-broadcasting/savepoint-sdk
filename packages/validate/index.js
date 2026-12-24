@@ -36,7 +36,9 @@ import { MANIFEST_SCHEMA, PARAMETERS_SCHEMA, STRINGS_SCHEMA } from './schemas.ge
 export {
   cleanPresetOpacity, decimalsOf, evaluateCondition, fieldStates, FINDING_REASONS, migrateSettings, resolveSettings, validateValues,
 } from './settings.js';
-export { cleanPresetTiming, cleanStagedPresets, defaultPresetTiming, presetTurns, stagedParameter } from './preset-timing.js';
+export {
+  cleanPresetTiming, cleanStagedPresets, defaultPresetTiming, lengthsByPreset, presetTurns, stagedLengths, stagedParameter,
+} from './preset-timing.js';
 export { checkNames, NAMES_V0 } from './names.js';
 
 export {

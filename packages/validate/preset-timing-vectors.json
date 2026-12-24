@@ -1,5 +1,5 @@
 {
-  "about": "Shared cases for a layer's staged presets and their timing (preset-timing.js). The SDK's own tests and a host's tests run the same file, so a host and the SDK agree value for value. `turns` are the starts of each turn, in seconds of the track, over the time the layer is shown (`shown`, from and to). A finding is its field, or its place in the list, and its reason.",
+  "about": "Shared cases for a layer's staged presets and their timing (preset-timing.js). The SDK's own tests and a host's tests run the same file, so a host and the SDK agree value for value. `turns` are the starts of each turn, in seconds of the track, over the time the layer is shown (`shown`, from and to). A finding is its field, or its place in the list, and its reason. `lengths` holds the length of each staged preset (`own`, in the staged order) against the timing's `lengths` for them, both ways round.",
   "defaults": { "change": "spread", "everySeconds": 20, "order": "staged", "transition": "blend", "blendSeconds": 2.7 },
   "timing": [
     { "name": "a whole record is kept as it is",
@@ -46,6 +46,14 @@
       "saved": { "change": "custom", "everySeconds": 20, "order": "staged", "transition": "blend", "blendSeconds": 2.7, "lengths": { "com.example.pack.main/a": 10.12345, "com.example.pack.main/b": 0, "com.example.pack.main/c": "9", "com.example.pack.main/d": -4, "": 8 } },
       "presetTiming": { "change": "custom", "lengths": { "com.example.pack.main/a": 10.123 } },
       "findings": [["lengths.com.example.pack.main/a", "clamped"], ["lengths.com.example.pack.main/b", "replaced"], ["lengths.com.example.pack.main/c", "replaced"], ["lengths.com.example.pack.main/d", "replaced"], ["lengths.", "replaced"]] },
+    { "name": "a preset staged more than once has a length for each time",
+      "saved": { "change": "custom", "everySeconds": 20, "order": "staged", "transition": "blend", "blendSeconds": 2.7, "lengths": { "com.example.pack.main/a": [45, 12.5, null, 30], "com.example.pack.main/b": 20 } },
+      "presetTiming": { "change": "custom", "lengths": { "com.example.pack.main/a": [45, 12.5, null, 30], "com.example.pack.main/b": 20 } },
+      "findings": [] },
+    { "name": "a list keeps no empty places at its end, and one left with one length is a number",
+      "saved": { "change": "custom", "everySeconds": 20, "order": "staged", "transition": "blend", "blendSeconds": 2.7, "lengths": { "com.example.pack.main/a": [45, "9", null], "com.example.pack.main/b": [null, 8.12345, 0], "com.example.pack.main/c": [null] } },
+      "presetTiming": { "change": "custom", "lengths": { "com.example.pack.main/a": 45, "com.example.pack.main/b": [null, 8.123] } },
+      "findings": [["lengths.com.example.pack.main/a", "replaced"], ["lengths.com.example.pack.main/b", "clamped"], ["lengths.com.example.pack.main/b", "replaced"]] },
     { "name": "something else in place of the lengths is none",
       "saved": { "change": "custom", "everySeconds": 20, "order": "staged", "transition": "blend", "blendSeconds": 2.7, "lengths": [45, 12] },
       "presetTiming": { "change": "custom" },
@@ -56,9 +64,10 @@
   "staged": [
     { "name": "a list is kept in its order", "saved": ["com.example.pack.main/bloom", "com.example.pack.main/aurora"],
       "presets": ["com.example.pack.main/bloom", "com.example.pack.main/aurora"], "findings": [] },
-    { "name": "a repeat and a malformed id are left out", "saved": ["com.example.pack.main/a", 7, "com.example.pack.main/a", "", null, "com.example.pack.main/b"],
-      "presets": ["com.example.pack.main/a", "com.example.pack.main/b"],
-      "findings": [["1", "replaced"], ["2", "replaced"], ["3", "replaced"], ["4", "replaced"]] },
+    { "name": "a preset may stand in the list more than once; a malformed id is left out",
+      "saved": ["com.example.pack.main/a", 7, "com.example.pack.main/a", "", null, "com.example.pack.main/b", "com.example.pack.main/a"],
+      "presets": ["com.example.pack.main/a", "com.example.pack.main/a", "com.example.pack.main/b", "com.example.pack.main/a"],
+      "findings": [["1", "replaced"], ["3", "replaced"], ["4", "replaced"]] },
     { "name": "something else is an empty list", "saved": "com.example.pack.main/a", "presets": [], "findings": [] }
   ],
   "turns": [
@@ -82,5 +91,23 @@
     { "name": "raising one share pushes the next under a second too", "timing": { "change": "custom" }, "count": 3, "shown": [0, 4], "lengths": [0.1, 26, 74], "starts": [0, 1, 2] },
     { "name": "more presets than seconds: the first ones play, a second each", "timing": { "change": "custom" }, "count": 5, "shown": [10, 13], "lengths": [9, 1, 1, 1, 1], "starts": [10, 11, 12] },
     { "name": "nothing to show", "timing": { "change": "spread" }, "count": 0, "shown": [0, 180], "starts": [] }
+  ],
+  "lengths": [
+    { "name": "each in the staged order",
+      "presets": ["com.example.pack.main/a", "com.example.pack.main/b", "com.example.pack.main/a", "com.example.pack.main/c", "com.example.pack.main/a"],
+      "own": [45, 20, 12.5, null, 30],
+      "lengths": { "com.example.pack.main/a": [45, 12.5, 30], "com.example.pack.main/b": 20 } },
+    { "name": "a gap in the middle",
+      "presets": ["com.example.pack.main/a", "com.example.pack.main/a", "com.example.pack.main/b", "com.example.pack.main/a"],
+      "own": [null, 8, null, 30],
+      "lengths": { "com.example.pack.main/a": [null, 8, 30] } },
+    { "name": "the first of two alone is a number",
+      "presets": ["com.example.pack.main/a", "com.example.pack.main/a"],
+      "own": [8, null],
+      "lengths": { "com.example.pack.main/a": 8 } },
+    { "name": "none",
+      "presets": ["com.example.pack.main/a", "com.example.pack.main/b"],
+      "own": [null, null],
+      "lengths": null }
   ]
 }

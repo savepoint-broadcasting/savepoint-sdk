@@ -2,7 +2,7 @@
  * @module preset-timing
  * Presets staged on a track layout, and when they change (SDK 0.12.0; additions only, contract 0.7).
  *
- * A layer that plays presets may have them staged by hand: an ordered list, kept in the element's own list of presets
+ * A layer that plays presets may have them staged by hand: an ordered list, in which a preset may stand more than once, kept in the element's own list of presets
  * (`stagedParameter`, which the element already declares, so nothing new is asked of a package). When they change
  * is the host's, not the element's: `presetTiming`, a host field of the layer's record beside `config`, as
  * `presetOpacity` is. Every visualizer gets it without a release of its own, and receives nothing for it.
@@ -14,10 +14,11 @@
  *   staged preset one turn of a length of its own, from `lengths`.
  * - `lengths`: how long each preset plays against the others, by preset id. They are shares of the time the layer is shown,
  *   so together they always fill it: a host writes the seconds it shows, and on another track they keep their proportions. A
- *   preset without one gets the average of the rest. Present only once a length has been set, and kept while another
- *   `change` is chosen, so choosing `custom` again brings the lengths back.
- * - `order`: `staged` plays the list as it stands; `shuffled` plays each preset once, in an order of the track's own,
- *   before any repeats.
+ *   preset without one gets the average of the rest. A preset staged more than once has a list, one length for each time it
+ *   stands in the staged order, with null where it has none (`stagedLengths`, `lengthsByPreset`). Present only once a length
+ *   has been set, and kept while another `change` is chosen, so choosing `custom` again brings the lengths back.
+ * - `order`: `staged` plays the list as it stands; `shuffled` plays the whole list, in an order of the track's own, before
+ *   it begins again.
  * - `transition`: `blend` over `blendSeconds`, or `cut`.
  * The time they share is the time the layer is shown: the whole track, or the part of it the host shows the layer for
  * (`presetTurns`). A turn lasts at least PRESET_TIMING.minTurnSeconds, or minLengthSeconds with `custom`. Where more presets
@@ -46,12 +47,20 @@ export function defaultPresetTiming() {
   };
 }
 
+/** One preset's lengths as they are kept: the number of a preset with one, else the list, without the nulls at its end. */
+function packed(list) {
+  const last = list.findLastIndex((n) => n !== null);
+  if (last < 0) return null;
+  return last === 0 ? list[0] : list.slice(0, last + 1);
+}
+
 /** The longest length kept, a day. Lengths are weighed against each other, so the limit only keeps numbers sane. */
 const LONGEST = 86400;
 
 /**
- * The lengths worth keeping: well-formed preset ids with a time above zero, to a thousandth, STAGED_MAX_PRESETS of them at
- * most. Null when none is left, so a layer that never had one stays as it was.
+ * The lengths worth keeping: well-formed preset ids with a time above zero, to a thousandth, or a list of them for a preset
+ * staged more than once, STAGED_MAX_PRESETS of them at most. Null when none is left, so a layer that never had one stays as
+ * it was.
  */
 function cleanLengths(saved, findings) {
   if (!isPlainObject(saved)) {
@@ -60,15 +69,19 @@ function cleanLengths(saved, findings) {
   }
   const lengths = {};
   let kept = 0;
-  for (const [id, value] of Object.entries(saved)) {
+  const fit = (id, value) => {
     const fitted = typeof value === 'number' && Number.isFinite(value) ? thousandths(Math.min(value, LONGEST)) : 0;
     if (!isPresetId(id) || !(fitted > 0) || kept >= STAGED_MAX_PRESETS) {
       findings.push(finding(`lengths.${id}`, 'replaced', value, null));
-      continue;
+      return null;
     }
     if (fitted !== value) findings.push(finding(`lengths.${id}`, 'clamped', value, fitted));
-    lengths[id] = fitted;
     kept += 1;
+    return fitted;
+  };
+  for (const [id, value] of Object.entries(saved)) {
+    const own = Array.isArray(value) ? packed(value.slice(0, STAGED_MAX_PRESETS).map((one) => (one === null ? null : fit(id, one)))) : fit(id, value);
+    if (own !== null) lengths[id] = own;
   }
   return kept > 0 ? lengths : null;
 }
@@ -108,23 +121,52 @@ export function cleanPresetTiming(saved) {
 }
 
 /**
- * Clean a layer's staged presets: well-formed preset ids, each once, in order. A malformed entry or a repeat is left out
- * (`replaced`, `to: null`, with the entry's place in the list as `param`). An id no installed pack holds is kept, because
- * the pack may come back; a host skips it while it is away.
+ * The length of each staged preset, in the staged order: a preset's nth place in the list has the nth of its lengths, and
+ * undefined where it has none.
+ * @param {object|undefined} lengths a timing's `lengths`, cleaned
+ * @param {string[]} presets the staged presets, or those of them that can be shown
+ * @returns {Array<number|undefined>}
+ */
+export function stagedLengths(lengths, presets) {
+  const seen = new Map();
+  return presets.map((id) => {
+    const nth = seen.get(id) ?? 0;
+    seen.set(id, nth + 1);
+    const own = lengths && Object.hasOwn(lengths, id) ? lengths[id] : undefined;
+    return (Array.isArray(own) ? own[nth] : nth === 0 ? own : undefined) ?? undefined;
+  });
+}
+
+/**
+ * `lengths` for presets staged in this order with these lengths: `stagedLengths` the other way round. A preset staged once
+ * has a number, one staged more often a list.
+ * @param {string[]} presets
+ * @param {Array<number|null|undefined>} own one for each preset, in the same order
+ * @returns {object|null} null when none of them has one
+ */
+export function lengthsByPreset(presets, own) {
+  const lists = new Map();
+  presets.forEach((id, i) => lists.set(id, [...(lists.get(id) ?? []), own[i] > 0 ? own[i] : null]));
+  const kept = [...lists].map(([id, list]) => [id, packed(list)]).filter(([, value]) => value !== null);
+  return kept.length > 0 ? Object.fromEntries(kept) : null;
+}
+
+/**
+ * Clean a layer's staged presets: well-formed preset ids, in order. A preset may stand in the list more than once, each time
+ * with a turn of its own. A malformed entry is left out (`replaced`, `to: null`, with the entry's place in the list as
+ * `param`). An id no installed pack holds is kept, because the pack may come back; a host skips it while it is away.
  * @param {unknown} saved
  * @returns {{ok: boolean, presets: string[], findings: Array<object>, tooMany: boolean}} `ok` is false only when more
  *   than STAGED_MAX_PRESETS are left; `presets` then holds the first of them
  */
 export function cleanStagedPresets(saved) {
   const presets = [];
-  const seen = new Set();
   const findings = [];
   for (const [index, id] of (Array.isArray(saved) ? saved : []).entries()) {
-    if (!isPresetId(id) || seen.has(id)) {
+    if (!isPresetId(id)) {
       findings.push(finding(String(index), 'replaced', id, null));
       continue;
     }
-    seen.add(id);
     presets.push(id);
   }
   const tooMany = presets.length > STAGED_MAX_PRESETS;

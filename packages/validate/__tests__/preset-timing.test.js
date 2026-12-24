@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
-  CONTRACT_VERSION, cleanPresetTiming, cleanStagedPresets, defaultPresetTiming, PRESET_TIMING, presetTurns, STAGED_MAX_PRESETS, stagedParameter,
+  CONTRACT_VERSION, cleanPresetTiming, cleanStagedPresets, defaultPresetTiming, lengthsByPreset, PRESET_TIMING, presetTurns, STAGED_MAX_PRESETS, stagedLengths, stagedParameter,
 } from '../index.js';
 import { PRESET_ID_MAX_LENGTH } from '../contract.js';
 import { loadFixture } from './helpers.js';
@@ -48,6 +48,22 @@ for (const vector of VECTORS.turns) {
     assert.deepEqual(presetTurns({ ...VECTORS.defaults, ...vector.timing }, vector.count, { from, to }, vector.lengths), vector.starts);
   });
 }
+
+for (const vector of VECTORS.lengths) {
+  test(`lengths: ${vector.name}`, () => {
+    assert.deepEqual(lengthsByPreset(vector.presets, vector.own), vector.lengths);
+    assert.deepEqual(stagedLengths(vector.lengths ?? undefined, vector.presets), vector.own.map((n) => n ?? undefined));
+  });
+}
+
+test('a list given for a preset staged once gives its first, and a number for one staged twice is the first one\'s', () => {
+  assert.deepEqual(stagedLengths({ a: [5, 6], b: 7 }, ['a', 'b', 'b', 'toString']), [5, 7, undefined, undefined]);
+});
+
+test('500 lengths are kept in all, however many times a preset is staged', () => {
+  const { presetTiming } = cleanPresetTiming({ ...VECTORS.defaults, change: 'custom', lengths: { a: Array.from({ length: 600 }, () => 2), b: 3 } });
+  assert.deepEqual([presetTiming.lengths.a.length, presetTiming.lengths.b], [STAGED_MAX_PRESETS, undefined]);
+});
 
 test('every turn has its shortest time inside the time the layer is shown: five seconds, or one with lengths of its own', () => {
   for (const change of PRESET_TIMING.change) {
