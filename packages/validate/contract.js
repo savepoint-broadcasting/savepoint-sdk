@@ -233,16 +233,18 @@ export const STAGED_MAX_PRESETS = 500;
 /**
  * The timing of a layer's staged presets on track layouts (`presetTiming`, a host field beside the layer's `config`;
  * preset-timing.js, SDK 0.12.0): the values each choice takes, the range, step and default of each time in seconds, and
- * the shortest turn a preset gets. The first value of each choice is its default. There is no count of changes: a host
- * works it out from what is staged.
+ * the shortest turn a preset gets: `minTurnSeconds` where the host works the turns out, `minLengthSeconds` where they are
+ * set one by one (`custom`). The first value of each choice is its default. There is no count of changes: a host works it
+ * out from what is staged.
  */
 export const PRESET_TIMING = Object.freeze({
-  change: Object.freeze(['spread', 'interval']),
+  change: Object.freeze(['spread', 'interval', 'custom']),
   order: Object.freeze(['staged', 'shuffled']),
   transition: Object.freeze(['blend', 'cut']),
   everySeconds: Object.freeze({ min: 5, max: 3600, step: 1, default: 20 }),
   blendSeconds: Object.freeze({ min: 0.1, max: 10, step: 0.1, default: 2.7 }),
   minTurnSeconds: 5,
+  minLengthSeconds: 1,
 });
 
 /** How deeply conditions may nest. */

@@ -50,12 +50,13 @@ export declare const PRESET_ID_MAX_LENGTH: number;
 /** How many presets one layer may hold staged, and the choices, ranges and defaults of their timing (preset-timing.js). */
 export declare const STAGED_MAX_PRESETS: number;
 export declare const PRESET_TIMING: Readonly<{
-  change: readonly ['spread', 'interval'];
+  change: readonly ['spread', 'interval', 'custom'];
   order: readonly ['staged', 'shuffled'];
   transition: readonly ['blend', 'cut'];
   everySeconds: Readonly<{ min: number; max: number; step: number; default: number }>;
   blendSeconds: Readonly<{ min: number; max: number; step: number; default: number }>;
   minTurnSeconds: number;
+  minLengthSeconds: number;
 }>;
 export declare const CONDITION_MAX_DEPTH: number;
 export declare const LIMITS: Readonly<{

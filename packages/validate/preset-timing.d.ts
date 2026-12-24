@@ -8,12 +8,20 @@ import type { SettingsDeclaration } from './types.js';
 
 /** When a layer's staged presets change on a track layout: a host field of the layer's record, beside `config`. */
 export interface PresetTiming {
-  /** One equal turn each of the time the layer is shown, or a change every `everySeconds`, going round until it is over. */
-  change: 'spread' | 'interval';
+  /**
+   * One equal turn each of the time the layer is shown; a change every `everySeconds`, going round until it is over; or one
+   * turn each, as long as its share in `lengths`.
+   */
+  change: 'spread' | 'interval' | 'custom';
   everySeconds: number;
   order: 'staged' | 'shuffled';
   transition: 'blend' | 'cut';
   blendSeconds: number;
+  /**
+   * How long each preset plays against the others, by preset id; together they fill the time the layer is shown. Absent
+   * until a length has been set.
+   */
+  lengths?: Record<string, number>;
 }
 
 /** The timing a newly staged layer starts with. */
@@ -29,12 +37,13 @@ export declare function cleanStagedPresets(
 
 /**
  * When each turn of `count` staged presets starts, in seconds of the track: the first as the layer appears (`shown.from`),
- * then each change, over the time the layer is shown.
+ * then each change, over the time the layer is shown. `lengths`, for `custom`, are the presets' own in the order they play.
  */
 export declare function presetTurns(
   timing: Pick<PresetTiming, 'change' | 'everySeconds'>,
   count: number,
   shown: { from: number; to: number },
+  lengths?: ReadonlyArray<number | undefined>,
 ): number[];
 
 /** The id of the parameter an element keeps its staged presets in, or null when it declares no list of presets. */

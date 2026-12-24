@@ -115,18 +115,24 @@ const { presetTiming } = cleanPresetTiming(layer.presetTiming);      // whole an
 
 | Field | Value | Default |
 |---|---|---|
-| `change` | `spread`: each staged preset gets one equal turn. `interval`: a change every `everySeconds`, going round again until the time is up | `spread` |
+| `change` | `spread`: each staged preset gets one equal turn. `interval`: a change every `everySeconds`, going round again until the time is up. `custom`: one turn each, as long as its share in `lengths` | `spread` |
 | `everySeconds` | 5 to 3600, whole seconds. Used by `interval` | 20 |
 | `order` | `staged`: the list as it stands. `shuffled`: each preset once, in an order of the track's own, before any repeats | `staged` |
 | `transition` | `blend` over `blendSeconds`, or `cut` | `blend` |
 | `blendSeconds` | 0.1 to 10, in steps of 0.1. Used by `blend` | 2.7 |
+| `lengths` | How long each preset plays against the others, by preset id: `{ "<preset id>": 45 }`. Used by `custom` | absent |
 
 - **The time they share is the time the layer is shown.** For most layers that is the whole track. A layer shown from 1:10
   to 1:50 with three presets staged gives each about 13 seconds of those 40, and `interval` counts from 1:10.
   `presetTurns(presetTiming, count, { from, to })` gives the start of each turn in seconds of the track.
-- The number of changes is never stored. With `spread` it is one less than the presets staged.
-- A turn lasts at least 5 seconds (`PRESET_TIMING.minTurnSeconds`), counted against that same time. Where more presets are
-  staged than it has room for, the first ones of the order play, 5 seconds or more each.
+- **`lengths` are shares.** They always fill the time the layer is shown, so a host writes the seconds it shows, and on a
+  shorter or longer track the presets keep their proportions. A preset without a length gets the average of the rest. Pass
+  them to `presetTurns` as its fourth argument, in the order the presets play. They stay in the record while another
+  `change` is chosen, and a layer that never had any gains none.
+- The number of changes is never stored. With `spread` and `custom` it is one less than the presets staged.
+- A turn lasts at least 5 seconds (`PRESET_TIMING.minTurnSeconds`), or 1 second with `custom`
+  (`PRESET_TIMING.minLengthSeconds`), counted against that same time. Where more presets are
+  staged than it has room for, the first ones of the order play.
 - A preset no installed pack holds stays in the list, because the pack may come back. A host skips it, and the others
   share its time.
 - A layer may hold up to 500 staged presets (`STAGED_MAX_PRESETS`); `cleanStagedPresets` answers `ok: false` past that,

@@ -45,15 +45,16 @@ for (const vector of VECTORS.staged) {
 for (const vector of VECTORS.turns) {
   test(`turns: ${vector.name}`, () => {
     const [from, to] = vector.shown;
-    assert.deepEqual(presetTurns({ ...VECTORS.defaults, ...vector.timing }, vector.count, { from, to }), vector.starts);
+    assert.deepEqual(presetTurns({ ...VECTORS.defaults, ...vector.timing }, vector.count, { from, to }, vector.lengths), vector.starts);
   });
 }
 
-test('every turn has its five seconds inside the time the layer is shown', () => {
+test('every turn has its shortest time inside the time the layer is shown: five seconds, or one with lengths of its own', () => {
   for (const change of PRESET_TIMING.change) {
     for (const [from, to] of [[0, 61], [12.5, 99], [70, 110], [170, 180], [0.1 * 187, 0.35 * 187]]) {
-      const starts = presetTurns({ change, everySeconds: 7 }, 9, { from, to });
-      starts.forEach((start, i) => assert.ok(start >= from - 0.001 && (starts[i + 1] ?? to) - start >= 4.998, `${change} ${from} to ${to}, turn ${i}`));
+      const least = change === 'custom' ? PRESET_TIMING.minLengthSeconds : PRESET_TIMING.minTurnSeconds;
+      const starts = presetTurns({ change, everySeconds: 7 }, 9, { from, to }, [0.01, 400, 3, undefined, 0.5, 12, 1, 90, 2]);
+      starts.forEach((start, i) => assert.ok(start >= from - 0.001 && (starts[i + 1] ?? to) - start >= least - 0.002, `${change} ${from} to ${to}, turn ${i}`));
     }
   }
 });
@@ -67,6 +68,15 @@ test('numbers that are not finite become their default', () => {
 test('no count of changes is kept: it follows from what is staged', () => {
   assert.deepEqual(Object.keys(defaultPresetTiming()), ['change', 'everySeconds', 'order', 'transition', 'blendSeconds']);
   assert.deepEqual(cleanPresetTiming({ ...VECTORS.defaults, changes: 4 }).presetTiming, VECTORS.defaults);
+});
+
+test('a layer that never had lengths gains none, and at most 500 are kept', () => {
+  assert.equal('lengths' in cleanPresetTiming({ change: 'custom' }).presetTiming, false);
+  assert.equal('lengths' in cleanPresetTiming({ ...VECTORS.defaults, lengths: {} }).presetTiming, false);
+  const lengths = Object.fromEntries(Array.from({ length: STAGED_MAX_PRESETS + 3 }, (_, i) => [`com.example.pack.main/p${i}`, i + 1]));
+  const { presetTiming, findings } = cleanPresetTiming({ ...VECTORS.defaults, change: 'custom', lengths });
+  assert.equal(Object.keys(presetTiming.lengths).length, STAGED_MAX_PRESETS);
+  assert.equal(findings.length, 3);
 });
 
 test('up to 500 staged presets, and past that the first of them', () => {
