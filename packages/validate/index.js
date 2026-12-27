@@ -18,7 +18,7 @@
  */
 
 import {
-  ARCHIVE, CONTRACT_SEMVER, CONTRACT_VERSION, ENGINES, FORMATS, LIMITS, LOCALES, MEDIA_KINDS, OFFER_BODY_TOKEN, PRESET_TIMING, READS_EARLIER, SOLD,
+  ARCHIVE, CONTRACT_SEMVER, CONTRACT_VERSION, ENGINES, FORMATS, LIMITS, LOCALES, MEDIA_KINDS, OFFER_BODY_TOKEN, PRESET_PAIRS, PRESET_TIMING, READS_EARLIER, SOLD,
   SOLD_SINCE, STAGED_MAX_PRESETS, TRACK_COMPONENT_MODES, TRACK_LAYOUTS_SINCE, WATERMARK_TITLE_LIMITS,
 } from './contract.js';
 import { ERROR_KINDS, failure, result, where } from './failures.js';
@@ -39,6 +39,7 @@ export {
 export {
   cleanPresetTiming, cleanStagedPresets, defaultPresetTiming, lengthsByPreset, presetTurns, stagedLengths, stagedParameter,
 } from './preset-timing.js';
+export { cleanPresetPairs, secondsByPreset, stagedSeconds } from './preset-pairs.js';
 export { checkNames, NAMES_V0 } from './names.js';
 
 export {

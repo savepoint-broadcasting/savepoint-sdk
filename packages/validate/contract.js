@@ -247,6 +247,17 @@ export const PRESET_TIMING = Object.freeze({
   minLengthSeconds: 1,
 });
 
+/**
+ * A second deck for a layer's staged presets (`presetPairs`, a host field beside `presetTiming` and `presetOpacity`;
+ * preset-pairs.js, SDK 0.13.0): how much of the second preset shows, from 0 to 1, and what moves that mix while the layer
+ * plays live. Its pattern is one of DOUBLE_PATTERNS. The first value of each choice is its default.
+ */
+export const PRESET_PAIRS = Object.freeze({
+  pattern: DOUBLE_PATTERNS,
+  mix: Object.freeze({ min: 0, max: 1, step: 0.01, default: 0.5 }),
+  moves: Object.freeze(['hand', 'bass', 'sway']),
+});
+
 /** How deeply conditions may nest. */
 export const CONDITION_MAX_DEPTH = 4;
 
