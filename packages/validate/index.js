@@ -39,7 +39,7 @@ export {
 export {
   cleanPresetTiming, cleanStagedPresets, defaultPresetTiming, lengthsByPreset, presetTurns, stagedLengths, stagedParameter,
 } from './preset-timing.js';
-export { cleanPresetPairs, secondsByPreset, stagedSeconds } from './preset-pairs.js';
+export { cleanPresetPairs, mixesByPreset, secondsByPreset, stagedMixes, stagedSeconds } from './preset-pairs.js';
 export { checkNames, NAMES_V0 } from './names.js';
 
 export {

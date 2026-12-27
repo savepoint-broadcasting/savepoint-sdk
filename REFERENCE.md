@@ -147,22 +147,22 @@ const { presetTiming } = cleanPresetTiming(layer.presetTiming);      // whole an
 
 ### A second deck for staged presets
 
-Since SDK 0.13.0. A staged preset may have a partner, and the engine blends the two into one picture for its whole turn. The
-staged list stays the first deck alone. The partners are a host field of the layer's record, `presetPairs`, beside
+Since SDK 0.13.0. A staged preset may have a partner, and the two show together for its whole turn: each is drawn by itself, and
+the host mixes the two finished pictures. The staged list stays the first deck alone. The partners are a host field of the layer's record, `presetPairs`, beside
 `presetTiming`, for a track layout and the Studio alike. An element declares nothing for it.
 
 ```js
-import { cleanPresetPairs, secondsByPreset, stagedSeconds } from './packages/validate/index.js';
+import { cleanPresetPairs, mixesByPreset, secondsByPreset, stagedMixes, stagedSeconds } from './packages/validate/index.js';
 
 const { presetPairs } = cleanPresetPairs(layer.presetPairs);         // null when no preset has a partner
 const partners = stagedSeconds(presetPairs?.second, presets);        // one for each staged preset, or undefined
+const mixes = stagedMixes(presetPairs, presets);                     // how much of it shows, or undefined
 ```
 
 | Field | Value | Default |
 |---|---|---|
 | `second` | Each preset's partner, by preset id, or a list for one staged more than once, with null where it has none | the field is absent without one |
-| `pattern` | How the picture is divided, one of `DOUBLE_PATTERNS`, the same for every pair of the layer | `uniform` |
-| `mix` | How much of the partner shows, from 0 to 1 | 0.5 |
+| `mix` | How much of its partner each preset shows, from 0 to 1, kept as `second` is | 0.5, left out |
 | `moves` | What moves the mix while the layer plays live: `bass` or `sway`; absent when the person does | absent |
 
 - **A layer without a pair has no `presetPairs`,** so it is saved exactly as before the field existed.
@@ -287,7 +287,7 @@ Beyond the schemas, which refuse every field they do not define:
   `PRESET_TIMING` and `STAGED_MAX_PRESETS`. See "Presets staged on a track layout, and when they change". No package changes for it, and no
   package can declare it.
 - A second deck for staged presets (since SDK 0.13.0): `presetPairs`, a host field of a layer's record, with `cleanPresetPairs`,
-  `stagedSeconds` and `secondsByPreset`.
+  `stagedSeconds`, `stagedMixes`, `secondsByPreset` and `mixesByPreset`.
 - `FORMATS` entries gain `presets` (whether an element lists the format in `renders`), `bundledOnly`, and
   `trackComponents` as `'chunked'`, `'baked'` or `false`; `extension` is null for a format with no data file.
   `ENGINES` gains `canvas2d: 1`. `TRACK_LAYOUTS_SINCE` is `0.7.0`.

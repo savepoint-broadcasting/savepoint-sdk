@@ -58,9 +58,8 @@ export declare const PRESET_TIMING: Readonly<{
   minTurnSeconds: number;
   minLengthSeconds: number;
 }>;
-/** The patterns, the mix's range and what may move it, of a second deck for staged presets (preset-pairs.js). */
+/** The mix's range and what may move it, of a second deck for staged presets (preset-pairs.js). */
 export declare const PRESET_PAIRS: Readonly<{
-  pattern: typeof DOUBLE_PATTERNS;
   mix: Readonly<{ min: number; max: number; step: number; default: number }>;
   moves: readonly ['hand', 'bass', 'sway'];
 }>;
