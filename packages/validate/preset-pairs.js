@@ -38,7 +38,7 @@ function cleanSeconds(saved, findings) {
     findings.push(finding('second', 'replaced', saved, null));
     return null;
   }
-  const second = {};
+  const second = [];
   let kept = 0;
   const fit = (id, value) => {
     if (!isPresetId(id) || !isPresetId(value) || kept >= STAGED_MAX_PRESETS) {
@@ -50,9 +50,9 @@ function cleanSeconds(saved, findings) {
   };
   for (const [id, value] of Object.entries(saved)) {
     const own = Array.isArray(value) ? packed(value.slice(0, STAGED_MAX_PRESETS).map((one) => (one === null ? null : fit(id, one)))) : fit(id, value);
-    if (own !== null) second[id] = own;
+    if (own !== null) second.push([id, own]);
   }
-  return kept > 0 ? second : null;
+  return kept > 0 ? Object.fromEntries(second) : null;
 }
 
 /**
