@@ -15,8 +15,6 @@ export interface PresetPairs {
   second: Record<string, string | Array<string | null>>;
   /** How much of its partner a preset shows, from 0 to 1, where that is not half. */
   mix?: Record<string, number | Array<number | null>>;
-  /** What moves the mix while the layer plays live; absent when the person does. */
-  moves?: 'bass' | 'sway';
 }
 
 /** A layer's `presetPairs`, whole and within its limits; null when no preset has a partner. */

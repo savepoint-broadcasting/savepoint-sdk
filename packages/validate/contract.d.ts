@@ -61,7 +61,6 @@ export declare const PRESET_TIMING: Readonly<{
 /** The mix's range and what may move it, of a second deck for staged presets (preset-pairs.js). */
 export declare const PRESET_PAIRS: Readonly<{
   mix: Readonly<{ min: number; max: number; step: number; default: number }>;
-  moves: readonly ['hand', 'bass', 'sway'];
 }>;
 export declare const CONDITION_MAX_DEPTH: number;
 export declare const LIMITS: Readonly<{

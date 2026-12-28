@@ -17,7 +17,7 @@ test('a whole record stays as it is, and is never changed in place', () => {
   const { presetPairs, findings } = cleanPresetPairs(saved);
   assert.deepEqual([presetPairs, findings, saved], [whole, [], whole]);
   assert.notEqual(presetPairs.second, saved.second);
-  assert.deepEqual(cleanPresetPairs({ ...whole, moves: 'bass' }).presetPairs, { ...whole, moves: 'bass' });
+  assert.deepEqual(cleanPresetPairs({ ...whole, more: 1 }).presetPairs, whole, 'a field of the host\'s own is for the host to clean');
 });
 
 test('a layer without a pair has none, so it is saved as before the field existed', () => {
@@ -29,17 +29,13 @@ test('a layer without a pair has none, so it is saved as before the field existe
 test('a mix is moved into its range, left out at one half, and belongs to a partner', () => {
   const { presetPairs, findings } = cleanPresetPairs({ second: { [A]: B } });
   assert.deepEqual([presetPairs, findings], [{ second: { [A]: B } }, []]);
-  const odd = cleanPresetPairs({ second: { [A]: [null, B, null], [B]: C, [C]: 7, '': B }, mix: { [A]: [0.2, 1.7], [B]: 0.5, [D]: 0.3, [C]: 'x' }, moves: 'treble', more: 1 });
+  const odd = cleanPresetPairs({ second: { [A]: [null, B, null], [B]: C, [C]: 7, '': B }, mix: { [A]: [0.2, 1.7], [B]: 0.5, [D]: 0.3, [C]: 'x' }, more: 1 });
   assert.deepEqual(odd.presetPairs, { second: { [A]: [null, B], [B]: C }, mix: { [A]: [null, 1] } });
   assert.deepEqual(reasons(odd.findings), [
-    [`second.${C}`, 'replaced'], ['second.', 'replaced'], [`mix.${A}`, 'replaced'], [`mix.${A}`, 'clamped'], [`mix.${D}`, 'replaced'], [`mix.${C}`, 'replaced'], ['moves', 'replaced'],
+    [`second.${C}`, 'replaced'], ['second.', 'replaced'], [`mix.${A}`, 'replaced'], [`mix.${A}`, 'clamped'], [`mix.${D}`, 'replaced'], [`mix.${C}`, 'replaced'],
   ]);
   assert.deepEqual(cleanPresetPairs(odd.presetPairs).findings, []);
   assert.deepEqual(cleanPresetPairs({ ...whole, mix: 0.3 }).presetPairs, { second: whole.second });
-});
-
-test('moves is kept only when something else than the person moves the mix', () => {
-  assert.ok(!('moves' in cleanPresetPairs({ ...whole, moves: 'hand' }).presetPairs));
 });
 
 test('partners and mixes by place, and back: a preset staged twice has one for each time', () => {

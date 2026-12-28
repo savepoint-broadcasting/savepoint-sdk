@@ -7,13 +7,14 @@
  * the partners are the host's, not the element's: `presetPairs`, a host field of the layer's record beside `config`, as
  * `presetTiming` and `presetOpacity` are.
  *
- *   presetPairs: { second, mix?, moves? }
+ *   presetPairs: { second, mix? }
  *
  * - `second`: each preset's partner, by preset id. A preset staged more than once has a list, one for each time it stands in
  *   the staged order, with null where it has none (`stagedSeconds`, `secondsByPreset`), as `presetTiming.lengths` has.
  * - `mix`: how much of the partner shows, from 0 to 1, kept the same way (`stagedMixes`, `mixesByPreset`). A pair that is not
  *   named shows half of each, and the field is absent when every pair does.
- * - `moves`: what moves the mix while the layer plays live: the person (`hand`), the bass, or a slow sway. Absent for `hand`.
+ *
+ * How a mix moves by itself is the host's own: it keeps that beside these in a field of its own.
  *
  * The field exists only while a preset has a partner, so a layer that never had one is saved exactly as before the field
  * existed. A partner no installed pack holds is kept, because the pack may come back; until then the staged preset plays
@@ -112,10 +113,6 @@ export function cleanPresetPairs(saved) {
   const presetPairs = { second };
   const mix = cleanMixes(saved.mix, second, findings);
   if (mix) presetPairs.mix = mix;
-  if (Object.hasOwn(saved, 'moves')) {
-    if (!PRESET_PAIRS.moves.includes(saved.moves)) findings.push(finding('moves', 'replaced', saved.moves, PRESET_PAIRS.moves[0]));
-    else if (saved.moves !== PRESET_PAIRS.moves[0]) presetPairs.moves = saved.moves;
-  }
   return { presetPairs, findings };
 }
 

@@ -163,9 +163,9 @@ const mixes = stagedMixes(presetPairs, presets);                     // how much
 |---|---|---|
 | `second` | Each preset's partner, by preset id, or a list for one staged more than once, with null where it has none | the field is absent without one |
 | `mix` | How much of its partner each preset shows, from 0 to 1, kept as `second` is | 0.5, left out |
-| `moves` | What moves the mix while the layer plays live: `bass` or `sway`; absent when the person does | absent |
 
 - **A layer without a pair has no `presetPairs`,** so it is saved exactly as before the field existed.
+- How a mix moves by itself is the host's own, in a field it keeps beside these.
 - A partner no installed pack holds is kept, and the staged preset plays alone until the pack is back.
 - Both presets come from the element's own packs. Neither may be a double preset or carry sprites, as in a double preset file.
 
