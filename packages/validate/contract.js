@@ -108,8 +108,11 @@ export const BUILT_IN_MARKS = Object.freeze(['host-standard', 'element-title']);
  */
 export const OFFER_BODY_TOKEN = '{{minutes}}';
 
-/** The locales a strings file or a terms file may use; English is required. */
-export const LOCALES = Object.freeze(['en', 'es', 'de', 'pt', 'fr', 'hi', 'he', 'ja', 'ko']);
+/**
+ * The locales a strings file or a terms file may use; English is required. Arabic, Chinese (`zh`, simplified) and
+ * traditional Chinese (`zh-Hant`) since SDK 0.13.0.
+ */
+export const LOCALES = Object.freeze(['en', 'es', 'de', 'pt', 'fr', 'hi', 'he', 'ja', 'ko', 'ar', 'zh', 'zh-Hant']);
 
 /** Kinds a contract 0.x manifest names but refuses: UI controls and transitions come later. */
 export const RESERVED_KINDS = Object.freeze(['transition', 'control']);

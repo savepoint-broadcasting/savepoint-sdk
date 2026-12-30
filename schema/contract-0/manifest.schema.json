@@ -134,7 +134,7 @@
           "description": "The usage terms per locale, each a file under terms/. English is required.",
           "type": "object",
           "required": ["en"],
-          "propertyNames": { "enum": ["en", "es", "de", "pt", "fr", "hi", "he", "ja", "ko"] },
+          "propertyNames": { "enum": ["en", "es", "de", "pt", "fr", "hi", "he", "ja", "ko", "ar", "zh", "zh-Hant"] },
           "additionalProperties": { "$ref": "#/$defs/path" }
         },
         "commercialUse": { "enum": ["allowed", "with-entitlement", "not-allowed", "see-terms"] },

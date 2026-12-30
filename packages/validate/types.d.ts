@@ -3,7 +3,7 @@
  * Hand-written to match schema/contract-0/*.json; the JSON Schema files are normative where the two differ.
  */
 
-export type Locale = 'en' | 'es' | 'de' | 'pt' | 'fr' | 'hi' | 'he' | 'ja' | 'ko';
+export type Locale = 'en' | 'es' | 'de' | 'pt' | 'fr' | 'hi' | 'he' | 'ja' | 'ko' | 'ar' | 'zh' | 'zh-Hant';
 export type PlatformKey = 'win32-x64' | 'linux-x64' | 'linux-arm64' | 'darwin-x64' | 'darwin-arm64';
 export type FormatId = 'butterchurn-eel' | 'canvas2d-builtin';
 export type ElementKind =

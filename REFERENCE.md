@@ -220,8 +220,9 @@ Beyond the schemas, which refuse every field they do not define:
   shader source. Extended presets (contract 0.4) and double presets (contract 0.5) add to that; see below. A preset
   carrying JavaScript equations, or asking for JavaScript, is refused.
 - **Strings.** `strings/en.json` is required and holds every key the manifest needs. Other locales (`es`, `de`, `pt`,
-  `fr`, `hi`, `he`, `ja`, `ko`) may hold any subset of the English keys and fall back to English. Markup and
-  interpolation are refused, with the one exception below.
+  `fr`, `hi`, `he`, `ja`, `ko`, `ar`, `zh`, `zh-Hant`) may hold any subset of the English keys and fall back to English.
+  `zh` is simplified Chinese and `zh-Hant` traditional; one does not stand in for the other. Markup and interpolation
+  are refused, with the one exception below.
 - **Offer text: the host shows it with its own button; a package cannot label or point the button.** An element whose
   watermark applies with `removedBy: "watermark_off"` may carry `element.<local>.offer` in its strings files: a
   `title` (1 to 120 characters) and a `body` (1 to 2000). The host draws the title and the body above a button whose
@@ -288,6 +289,9 @@ Beyond the schemas, which refuse every field they do not define:
   package can declare it.
 - A second deck for staged presets (since SDK 0.13.0): `presetPairs`, a host field of a layer's record, with `cleanPresetPairs`,
   `stagedSeconds`, `stagedMixes`, `secondsByPreset` and `mixesByPreset`.
+- Three more languages (since SDK 0.13.0): a strings file and a terms file may be in Arabic (`ar`), simplified Chinese
+  (`zh`) and traditional Chinese (`zh-Hant`). An earlier validator refuses such a file, so a package that carries one
+  needs a host and a store on 0.13.0.
 - `FORMATS` entries gain `presets` (whether an element lists the format in `renders`), `bundledOnly`, and
   `trackComponents` as `'chunked'`, `'baked'` or `false`; `extension` is null for a format with no data file.
   `ENGINES` gains `canvas2d: 1`. `TRACK_LAYOUTS_SINCE` is `0.7.0`.

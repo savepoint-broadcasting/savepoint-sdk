@@ -12,8 +12,8 @@ import { parseRange, parseVersion, placeInRange } from '../semver.js';
 import { caseKey, extensionOf, globToRegExp, pathProblem } from '../paths.js';
 import { readImageInfo } from '../image-info.js';
 import { plainTextProblem } from '../text.js';
-import { stringKeys, validatePresetFile, validateStrings } from '../index.js';
-import { CORPUS, kinds, loadFixture, makeJpegHeader, makePng } from './helpers.js';
+import { LOCALES, stringKeys, validatePackage, validatePresetFile, validateStrings } from '../index.js';
+import { CORPUS, bytes, kinds, loadFixture, makeJpegHeader, makePng, text } from './helpers.js';
 
 test('semver ranges follow npm for 0.x and 1.x', () => {
   const v010 = parseVersion('0.1.0');
@@ -138,4 +138,32 @@ test('validateStrings checks parsed strings without a file listing', () => {
   const cyclic = structuredClone(en);
   cyclic.package.self = cyclic;
   assert.deepEqual(kinds(validateStrings(fixture.manifest, { en: cyclic })), ['field-type']);
+});
+
+test('a strings file and a terms file may be in every language of the list, and in no other spelling of one', () => {
+  const fixture = loadFixture('vendor-preset-pack');
+  const en = JSON.parse(text(fixture.files.find((file) => file.path === 'strings/en.json').content));
+  assert.deepEqual([...LOCALES], ['en', 'es', 'de', 'pt', 'fr', 'hi', 'he', 'ja', 'ko', 'ar', 'zh', 'zh-Hant']);
+  const names = { ar: 'مجموعة هادئة', zh: '宁静预设', 'zh-Hant': '寧靜預設' };
+  const translated = Object.fromEntries(LOCALES.map((locale) => [locale, { package: { ...en.package, name: names[locale] ?? en.package.name } }]));
+  assert.deepEqual(kinds(validateStrings(fixture.manifest, { ...translated, en })), []);
+
+  // The whole package, as a store and a host check it: the files under strings/ and terms/, and the manifest's list of terms.
+  const terms = fixture.files.find((file) => file.path === 'terms/en.md').content;
+  const whole = (strings, termsIn = strings) => {
+    const manifest = structuredClone(fixture.manifest);
+    const files = fixture.files.filter((file) => file.path !== 'manifest.json');
+    for (const locale of strings) files.push({ path: `strings/${locale}.json`, content: bytes(JSON.stringify({ package: { name: names[locale] ?? 'x' } })) });
+    for (const locale of termsIn) {
+      manifest.rights.terms.files[locale] = `terms/${locale}.md`;
+      files.push({ path: `terms/${locale}.md`, content: terms });
+    }
+    files.push({ path: 'manifest.json', content: bytes(JSON.stringify(manifest)) });
+    return validatePackage(manifest, files, fixture.options);
+  };
+  assert.deepEqual(kinds(whole(['ar', 'zh', 'zh-Hant'])), []);
+  for (const wrong of ['zh-hant', 'zh-Hans', 'zh-TW', 'cn']) {
+    assert.deepEqual(kinds(whole([wrong], [])), ['strings-locale-unknown'], `strings in ${wrong}`);
+    assert.deepEqual(kinds(whole([], [wrong])), ['field-name'], `terms in ${wrong}`);
+  }
 });
