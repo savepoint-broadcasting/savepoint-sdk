@@ -54,9 +54,21 @@ function checkGroups(settings, base) {
     const path = joinPath(joinPath(base, 'groups'), i);
     if (ids.has(group.id)) failures.push(failure('group-id-duplicate', joinPath(path, 'id'), `${path}.id repeats "${group.id}".`));
     ids.add(group.id);
+    failures.push(...checkSwitch(group, path, settings.parameters));
     if (!used.has(group.id)) failures.push(failure('group-empty', path, `${path} "${group.id}" holds no parameter. Remove the group or put a parameter in it.`));
   });
   return { ids, failures };
+}
+
+/** A group's `switch` is an on-off setting of its own, and its `lead`, which only a switched group has, one of its sliders. */
+function checkSwitch(group, path, parameters) {
+  const invalid = (field, why) => [failure('group-switch-invalid', joinPath(path, field), `${path}.${field} "${group[field]}" ${why}.`)];
+  const own = (id) => parameters.find((param) => param.id === id && param.group === group.id);
+  if (group.switch !== undefined && own(group.switch)?.type !== 'bool') return invalid('switch', 'must name a bool parameter of this group');
+  if (group.lead === undefined) return [];
+  if (group.switch === undefined) return invalid('lead', 'is for a group with a switch. Name the switch or remove it');
+  const lead = own(group.lead);
+  return NUMERIC.includes(lead?.type) && lead.hint !== 'number' ? [] : invalid('lead', 'must name a slider of this group: an int or a float parameter');
 }
 
 function checkParameter(param, path, byId, groupIds) {

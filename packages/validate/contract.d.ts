@@ -37,6 +37,12 @@ export declare const RESERVED_KINDS: readonly string[];
 export declare const LIBRARY_KINDS: Readonly<Record<string, string>>;
 export declare const FORMATS: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
 export declare const ENGINES: Readonly<Record<string, number>>;
+/** Settings that move by themselves (movements.js): the parts of the music, a wander's seconds and the most one layer keeps. */
+export declare const MOVEMENTS: Readonly<{
+  follows: readonly ['bass', 'mids', 'treble'];
+  seconds: Readonly<{ min: number; max: number }>;
+  maxBytes: number;
+}>;
 export declare const HOST_SOURCES: readonly string[];
 export declare const MEDIA_KINDS: readonly string[];
 export declare const MEDIA_REF_MAX_LENGTH: number;

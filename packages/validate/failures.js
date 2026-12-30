@@ -70,6 +70,7 @@ export const ERROR_KINDS = Object.freeze([
   'group-unknown',
   'group-missing',
   'group-empty',
+  'group-switch-invalid',
   'param-default-invalid',
   'param-range-invalid',
   'param-replaced-by-unknown',

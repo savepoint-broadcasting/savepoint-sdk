@@ -57,7 +57,15 @@
       "required": ["id"],
       "properties": {
         "id": { "$ref": "#/$defs/id" },
-        "collapsed": { "type": "boolean" }
+        "collapsed": { "type": "boolean" },
+        "switch": {
+          "description": "Since SDK 0.14.0: the bool parameter of this group that turns all of it on and off. A host shows the group's other settings only while it is on.",
+          "$ref": "#/$defs/id"
+        },
+        "lead": {
+          "description": "Since SDK 0.14.0, for a group with a switch: the slider of this group a host shows first, with the rest behind it.",
+          "$ref": "#/$defs/id"
+        }
       }
     },
     "parameter": {
@@ -94,7 +102,7 @@
         "visibleWhen": { "$ref": "#/$defs/condition" },
         "enabledWhen": { "$ref": "#/$defs/condition" },
         "flags": {
-          "description": "identity is reserved and refused by contract 0.1.",
+          "description": "automatable: a host may move this float between two values while the element plays. identity is reserved and refused by contract 0.1.",
           "type": "array",
           "uniqueItems": true,
           "maxItems": 5,

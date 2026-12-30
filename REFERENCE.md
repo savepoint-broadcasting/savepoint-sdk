@@ -172,6 +172,50 @@ const mixes = stagedMixes(presetPairs, presets);                     // how much
 `packages/validate/settings-vectors.json` and `packages/validate/preset-timing-vectors.json` hold shared cases; the SDK's
 tests run them, and so can a host's own.
 
+### A group with a switch
+
+Since SDK 0.14.0. An element made of parts, each of which can be on or off, gives every part a group of its own and names the
+part's switch in it:
+
+```json
+"groups": [{ "id": "rain", "switch": "rain_on", "lead": "rain_density" }]
+```
+
+| Field | Value |
+|---|---|
+| `switch` | A `bool` parameter of this group. It turns the whole group on and off |
+| `lead` | An `int` or `float` slider of this group, optional. A host shows it first, with the group's other settings behind it |
+
+A host draws such a group as one row. While it is off, only the switch shows, and the other settings keep their values. So they
+need no `visibleWhen` or `enabledWhen` that repeats the switch. The group's name comes from `groups.<id>` in the strings, as
+every group's does.
+
+### Settings that move by themselves
+
+Since SDK 0.14.0. Mark a `float` parameter `"flags": ["automatable"]` when it looks right at every value on the way from one to
+another. The person who places the element may then let it move between two values while the element plays. A package
+declares nothing more: the movements are a host field of the layer's record, `movements`, beside `config`.
+
+```js
+import { canMove, cleanMovements } from './packages/validate/index.js';
+
+const offered = settings.parameters.filter(canMove);
+const { movements } = cleanMovements(settings, layer.movements, { readCurve }); // null when nothing moves
+```
+
+| Movement | What it does |
+|---|---|
+| `{ from, to, wander: 6 }` | Drifts between the two values, and changes its mind about every 6 seconds |
+| `{ from, to, follows: "bass" }` | Goes from the first to the second as the bass grows; or the `mids`, or the `treble` |
+| `{ from, to, curve }` | Goes round a shape or a drawn line. The forms of a curve are the host's own, and `readCurve` reads one |
+
+- The engine gets the moving values; `config` keeps the steady ones, for when the setting stops.
+- A value on its way may lie between two steps, and never outside `min` and `max`.
+- `follows` needs an element that hears the music (`inputs.audio`), so a host offers it only there.
+- Only an engine whose format has `movesSettings` in `FORMATS` moves them, which is `webgl2-builtin` today. On another format the flag is
+  allowed and does nothing yet.
+- One layer keeps at most 16 KB of movements (`MOVEMENTS`).
+
 ## What contract 0.7 checks
 
 Beyond the schemas, which refuse every field they do not define:
@@ -292,8 +336,12 @@ Beyond the schemas, which refuse every field they do not define:
   only. A host uses its elements only while the install has a pass, a trial included. It carries no watermark.
 - An element may have 96 settings instead of 64, its actions counted (since SDK 0.14.0). A `randomize` or `reset` action may
   list as many, and a factory preset may set as many.
+- A group may have a `switch` and a `lead` (since SDK 0.14.0): see "A group with a switch".
+- What `automatable` means, and the host field `movements` with `canMove` and `cleanMovements` (since SDK 0.14.0): see
+  "Settings that move by themselves". `FORMATS` gains `movesSettings`. In a package for contract 0.7 the flag is refused on
+  anything but a `float`.
 
-  An earlier validator refuses each of these three, so a package that uses one needs a host on 0.14.0.
+  An earlier validator refuses the first four of these, so a package that uses one needs a host on 0.14.0.
 - Presets staged on a track layout (since SDK 0.12.0): `presetTiming`, a host field of a layer's record, with
   `cleanPresetTiming`, `cleanStagedPresets`, `defaultPresetTiming`, `presetTurns`, `stagedParameter`,
   `PRESET_TIMING` and `STAGED_MAX_PRESETS`. See "Presets staged on a track layout, and when they change". No package changes for it, and no

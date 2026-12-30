@@ -1,6 +1,6 @@
 /**
  * @module savepoint-sdk/validate
- * The SavePoint element package validator for SDK contract 0.3.
+ * The SavePoint element package validator for SDK contract 0.7.
  *
  * Pure: it reads no file, opens no connection, logs nothing and keeps no state between calls. The caller hands it
  * a manifest object and, for a whole package, a listing of the package's files with their content; it returns
@@ -18,7 +18,7 @@
  */
 
 import {
-  ARCHIVE, CONTRACT_SEMVER, CONTRACT_VERSION, ENGINES, FORMATS, LIMITS, LOCALES, MEDIA_KINDS, OFFER_BODY_TOKEN, PRESET_PAIRS, PRESET_TIMING, READS_EARLIER, SOLD,
+  ARCHIVE, CONTRACT_SEMVER, CONTRACT_VERSION, ENGINES, FORMATS, LIMITS, LOCALES, MEDIA_KINDS, MOVEMENTS, OFFER_BODY_TOKEN, PRESET_PAIRS, PRESET_TIMING, READS_EARLIER, SOLD,
   SOLD_SINCE, STAGED_MAX_PRESETS, TRACK_COMPONENT_MODES, TRACK_LAYOUTS_SINCE, WATERMARK_TITLE_LIMITS,
 } from './contract.js';
 import { ERROR_KINDS, failure, result, where } from './failures.js';
@@ -40,10 +40,11 @@ export {
   cleanPresetTiming, cleanStagedPresets, defaultPresetTiming, lengthsByPreset, presetTurns, stagedLengths, stagedParameter,
 } from './preset-timing.js';
 export { cleanPresetPairs, mixesByPreset, secondsByPreset, stagedMixes, stagedSeconds } from './preset-pairs.js';
+export { canMove, cleanMovements } from './movements.js';
 export { checkNames, NAMES_V0 } from './names.js';
 
 export {
-  ARCHIVE, CONTRACT_SEMVER, CONTRACT_VERSION, ENGINES, ERROR_KINDS, FORMATS, LIMITS, LOCALES, MEDIA_KINDS, OFFER_BODY_TOKEN, PRESET_PAIRS, PRESET_TIMING,
+  ARCHIVE, CONTRACT_SEMVER, CONTRACT_VERSION, ENGINES, ERROR_KINDS, FORMATS, LIMITS, LOCALES, MEDIA_KINDS, MOVEMENTS, OFFER_BODY_TOKEN, PRESET_PAIRS, PRESET_TIMING,
   READS_EARLIER, SOLD, SOLD_SINCE, STAGED_MAX_PRESETS, TRACK_COMPONENT_MODES, TRACK_LAYOUTS_SINCE, WATERMARK_TITLE_LIMITS,
 };
 export { MANIFEST_SCHEMA, PARAMETERS_SCHEMA, STRINGS_SCHEMA, STRINGS_SCHEMA_ID };

@@ -167,7 +167,14 @@ export interface PresetRecord {
 
 export interface SettingsDeclaration {
   settingsVersion: number;
-  groups: Array<{ id: string; collapsed?: boolean }>;
+  groups: Array<{
+    id: string;
+    collapsed?: boolean;
+    /** The bool parameter of this group that turns all of it on and off (since SDK 0.14.0). */
+    switch?: string;
+    /** With `switch`: the slider of this group a host shows first. */
+    lead?: string;
+  }>;
   parameters: Parameter[];
   migrations?: Migration[];
   factoryPresets?: Array<{ id: string; values: Record<string, unknown> }>;

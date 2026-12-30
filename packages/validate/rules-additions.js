@@ -4,7 +4,8 @@
  * own knows neither the package's `sdk` range nor its publisher. Contract 0.7 added an asset drawn from the station's
  * media library (`source: "media"`, first-party elements only, with `mediaKind` conditions on it), an asset drawn from
  * the host's font library (`source: "fonts"`), the `stepper` hint on an asset, hyphens in enum values and numbers that
- * may be left blank (`nullable` on int and float).
+ * may be left blank (`nullable` on int and float), and with SDK 0.14.0 a group's `switch` and `lead`, and what `automatable`
+ * is for.
  */
 
 import { FIRST_PARTY_NAMESPACE, TRACK_LAYOUTS_SINCE } from './contract.js';
@@ -21,7 +22,11 @@ const NUMERIC = ['int', 'float'];
 export function checkSettingsAdditions(manifest) {
   const firstParty = manifest.publisher === FIRST_PARTY_NAMESPACE;
   const reaches = sdkReaches(manifest.sdk, TRACK_LAYOUTS_SINCE);
-  return manifest.elements.flatMap((element, i) => (element.settings?.parameters ?? []).flatMap((param, j) => {
+  const groups = reaches ? [] : manifest.elements.flatMap((element, i) => (element.settings?.groups ?? []).flatMap((group, j) => {
+    const path = joinPath(joinPath(joinPath(joinPath('elements', i), 'settings'), 'groups'), j);
+    return ['switch', 'lead'].filter((field) => group[field] !== undefined).map((field) => needsSeven(joinPath(path, field), `a group's ${field}`));
+  }));
+  return groups.concat(manifest.elements.flatMap((element, i) => (element.settings?.parameters ?? []).flatMap((param, j) => {
     const path = joinPath(joinPath(joinPath(joinPath('elements', i), 'settings'), 'parameters'), j);
     const out = [];
     if (param.type === 'asset' && param.source === 'media') {
@@ -39,8 +44,12 @@ export function checkSettingsAdditions(manifest) {
     if (NUMERIC.includes(param.type) && param.nullable !== undefined && !reaches) {
       out.push(needsSeven(joinPath(path, 'nullable'), 'nullable'));
     }
+    if (reaches && param.type !== 'float' && param.flags?.includes('automatable')) {
+      out.push(failure('field-value', joinPath(path, 'flags'),
+        `${path}.flags "automatable" is for a float parameter, since it moves through every value on its way. Remove it.`));
+    }
     return out;
-  }));
+  })));
 }
 
 function needsSeven(at, what) {

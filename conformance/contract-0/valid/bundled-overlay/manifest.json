@@ -73,7 +73,9 @@
         "settingsVersion": 1,
         "groups": [
           {
-            "id": "rain"
+            "id": "rain",
+            "switch": "rain_on",
+            "lead": "rain_density"
           }
         ],
         "parameters": [
@@ -95,11 +97,7 @@
             "group": "rain",
             "flags": [
               "automatable"
-            ],
-            "enabledWhen": {
-              "param": "rain_on",
-              "truthy": true
-            }
+            ]
           },
           {
             "id": "rain_burst",

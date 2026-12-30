@@ -18,7 +18,7 @@ export type ErrorKind =
   | 'watermark-incomplete' | 'settings-missing' | 'attribution-text-missing' | 'entitlement-fields'
   | 'fulfilment-source' | 'path-wrong-folder' | 'preset-licence-fields' | 'preset-not-redistributable'
   | 'preset-id-duplicate' | 'preset-file-duplicate' | 'text-markup' | 'param-id-duplicate' | 'group-id-duplicate'
-  | 'group-unknown' | 'group-missing' | 'group-empty' | 'param-default-invalid' | 'param-range-invalid'
+  | 'group-unknown' | 'group-missing' | 'group-empty' | 'group-switch-invalid' | 'param-default-invalid' | 'param-range-invalid'
   | 'param-replaced-by-unknown' | 'flag-reserved' | 'condition-shape' | 'condition-param-unknown'
   | 'condition-value-invalid' | 'condition-cycle' | 'condition-too-deep' | 'key-modifier-only' | 'key-altgr'
   | 'key-reserved' | 'key-duplicate' | 'effect-invalid' | 'migration-chain' | 'migration-id-unknown'
@@ -86,6 +86,8 @@ export interface FormatRule {
   readonly trackComponents: TrackComponentMode | false;
   /** Whether only a first-party package shipped inside SavePoint may use the format. */
   readonly bundledOnly: boolean;
+  /** Whether the format's engine reads a layer's `movements` (movements.js, since SDK 0.14.0). */
+  readonly movesSettings: boolean;
 }
 
 export declare const CONTRACT_VERSION: '0.7';
@@ -159,7 +161,8 @@ export declare function stringKeys(manifest: Manifest): { required: string[]; al
 export * from './settings.js';
 export * from './preset-timing.js';
 export * from './preset-pairs.js';
-export { PRESET_TIMING, STAGED_MAX_PRESETS } from './contract.js';
+export * from './movements.js';
+export { MOVEMENTS, PRESET_TIMING, STAGED_MAX_PRESETS } from './contract.js';
 
 /** A names list (names-v0.js; published as review/names/v<N>.json). */
 export interface NamesList {

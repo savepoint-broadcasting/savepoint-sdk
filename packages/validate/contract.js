@@ -138,8 +138,8 @@ export const TRACK_COMPONENT_MODES = Object.freeze(['chunked', 'baked']);
 /**
  * The formats contract 0.7 accepts, each with the tier of its content, the engine that plays it, the kinds that may
  * use it, the graphics it needs, the extension of its data files (null when it has none), whether an element plays
- * presets in it, how it may appear on `track-components` (a `TRACK_COMPONENT_MODES` value, or false) and whether only a
- * package shipped inside SavePoint may use it.
+ * presets in it, how it may appear on `track-components` (a `TRACK_COMPONENT_MODES` value, or false), whether only a
+ * package shipped inside SavePoint may use it, and whether its engine moves settings by itself (movements.js, since SDK 0.14.0).
  *
  * `butterchurn-eel` is Butterchurn 3 preset JSON whose equations travel as EEL source, run by SavePoint's WASM-only
  * engine copy; the JavaScript preset form is refused. Since contract 0.7 it is baked on `track-components`.
@@ -161,6 +161,7 @@ export const FORMATS = Object.freeze({
     presets: true,
     trackComponents: 'baked',
     bundledOnly: false,
+    movesSettings: false,
   }),
   'canvas2d-builtin': Object.freeze({
     tier: 1,
@@ -171,6 +172,7 @@ export const FORMATS = Object.freeze({
     presets: false,
     trackComponents: 'chunked',
     bundledOnly: true,
+    movesSettings: false,
   }),
   'webgl2-builtin': Object.freeze({
     tier: 1,
@@ -181,7 +183,18 @@ export const FORMATS = Object.freeze({
     presets: false,
     trackComponents: 'baked',
     bundledOnly: true,
+    movesSettings: true,
   }),
+});
+
+/**
+ * Settings that move by themselves (movements.js, since SDK 0.14.0): the parts of the music one may follow, the seconds a
+ * wandering one may stay with one mind, and the most the movements of one layer may take as JSON.
+ */
+export const MOVEMENTS = Object.freeze({
+  follows: Object.freeze(['bass', 'mids', 'treble']),
+  seconds: Object.freeze({ min: 2, max: 600 }),
+  maxBytes: 16 * 1024,
 });
 
 /** Engine names this contract knows, with the one major each supports. */
