@@ -33,7 +33,8 @@ test('the contract is 0.7, and it knows the canvas2d engine and two ways of draw
   assert.equal(CONTRACT_VERSION, '0.7');
   assert.equal(TRACK_LAYOUTS_SINCE, '0.7.0');
   assert.deepEqual([...TRACK_COMPONENT_MODES], ['chunked', 'baked']);
-  assert.deepEqual({ ...ENGINES }, { butterchurn: 3, canvas2d: 1 });
+  assert.equal(ENGINES.butterchurn, 3);
+  assert.equal(ENGINES.canvas2d, 1);
   assert.equal(FORMATS['butterchurn-eel'].trackComponents, 'baked');
   assert.equal(FORMATS['canvas2d-builtin'].trackComponents, 'chunked');
   assert.equal(FORMATS['canvas2d-builtin'].bundledOnly, true);

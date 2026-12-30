@@ -24,8 +24,8 @@ function sold(value, more = [], sdk = '^0.7.0') {
   return validatePackage(changed.manifest, changed.files, fixture.options);
 }
 
-test('the three ways a package is sold, in the contract that added them', () => {
-  assert.deepEqual([...SOLD], ['free', 'free-version', 'premium-only']);
+test('the first three ways a package is sold, in the contract that added them', () => {
+  assert.deepEqual(SOLD.slice(0, 3), ['free', 'free-version', 'premium-only']);
   assert.equal(SOLD_SINCE, '0.7.0');
   assert.equal(CONTRACT_VERSION, '0.7', 'the field adds to 0.7, so a package written for ^0.7.0 is read as before');
 });

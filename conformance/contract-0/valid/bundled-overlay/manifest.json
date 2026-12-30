@@ -1,0 +1,122 @@
+{
+  "sdk": "^0.7.0",
+  "id": "fm.savepoint.example-overlay",
+  "version": "1.0.0",
+  "publisher": "fm.savepoint",
+  "icon": "icon.png",
+  "engines": [
+    "webgl2@1"
+  ],
+  "rights": {
+    "notices": [],
+    "terms": {
+      "id": "example-terms",
+      "version": "1",
+      "files": {
+        "en": "terms/en.md"
+      },
+      "commercialUse": "allowed",
+      "attribution": {
+        "required": false
+      },
+      "acceptAtInstall": false
+    },
+    "entitlement": {
+      "source": "savepoint",
+      "sold": "broadcast-pass"
+    }
+  },
+  "elements": [
+    {
+      "id": "fm.savepoint.example-overlay.rain",
+      "kind": "overlay",
+      "tags": [
+        "weather"
+      ],
+      "surfaces": [
+        "studio-source",
+        "track-components"
+      ],
+      "runtime": {
+        "tier": 1,
+        "engine": "webgl2@1",
+        "format": "webgl2-builtin",
+        "renderer": "rain"
+      },
+      "state": "sequential",
+      "requires": {
+        "graphics": "webgl2",
+        "gpu": "none",
+        "softwareGraphics": "slow",
+        "platforms": [
+          "any"
+        ],
+        "desktopApp": false
+      },
+      "inputs": {
+        "audio": [
+          "waveform"
+        ]
+      },
+      "outputs": [],
+      "watermark": {
+        "applies": false
+      },
+      "layout": {
+        "defaults": {
+          "width": 100,
+          "height": 100,
+          "opacity": 100
+        }
+      },
+      "settings": {
+        "settingsVersion": 1,
+        "groups": [
+          {
+            "id": "rain"
+          }
+        ],
+        "parameters": [
+          {
+            "id": "rain_on",
+            "type": "bool",
+            "hint": "switch",
+            "default": true,
+            "group": "rain"
+          },
+          {
+            "id": "rain_density",
+            "type": "float",
+            "hint": "slider",
+            "default": 0.5,
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "group": "rain",
+            "flags": [
+              "automatable"
+            ],
+            "enabledWhen": {
+              "param": "rain_on",
+              "truthy": true
+            }
+          },
+          {
+            "id": "rain_burst",
+            "type": "action",
+            "hint": "button",
+            "group": "rain"
+          }
+        ],
+        "factoryPresets": [
+          {
+            "id": "downpour",
+            "values": {
+              "rain_density": 0.9
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

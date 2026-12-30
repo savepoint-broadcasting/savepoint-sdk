@@ -184,16 +184,17 @@ Beyond the schemas, which refuse every field they do not define:
   layouts. A range for an older contract gets
   `sdk-older-contract`, and a range asking for a newer contract gets the update message. Package ids are reverse-DNS in lower case, the publisher is the first two segments, and each
   element id is the package id plus one segment. Pre-release versions load in developer mode only.
-- **Format and runtime.** Contract 0.7 has two formats. `butterchurn-eel` is Butterchurn 3 preset JSON whose
+- **Format and runtime.** Contract 0.7 has three formats. `butterchurn-eel` is Butterchurn 3 preset JSON whose
   equations travel as EEL source, played by the host's `butterchurn@3` engine in WebAssembly only. It serves
   `visualizer` and `preset-pack` elements and needs WebGL 2. `canvas2d-builtin` is one of SavePoint's own renderers,
   drawn on the host's `canvas2d@1` engine: `runtime.renderer` names the renderer, the package carries no code and no
-  data file, and only a first-party package shipped inside SavePoint (the `bundled` option) may use it. The `engines`
+  data file, and only a first-party package shipped inside SavePoint (the `bundled` option) may use it. `webgl2-builtin`
+  is the same for renderers with a WebGL 2 canvas of their own, on the host's `webgl2@1` engine. The `engines`
   list must name exactly the engines the elements use. `transition` and `control` are reserved kinds.
 - **Surfaces and state.** A preset pack installs into the preset library and is never placed as a layer. A placed
   element declares its settings and its watermark. `FORMATS[format].trackComponents` says how a format is drawn on
   `track-components`. A `chunked` format (`canvas2d-builtin`) is drawn frame by frame in chunks on several threads, so
-  sequential state and waveform input are refused. A `baked` format (`butterchurn-eel`) is rendered once, in order and
+  sequential state and waveform input are refused. A `baked` format (`butterchurn-eel`, `webgl2-builtin`) is rendered once, in order and
   from the track's own decoded audio, before the track airs, so both are allowed. Audio output is refused on
   `track-components` either way.
 - **Watermark marks.** A watermark that applies names its mark: a PNG under `elements/<local>/`, which the host draws
@@ -283,6 +284,16 @@ Beyond the schemas, which refuse every field they do not define:
   whose `sdk` range reaches 0.7 (`SOLD_SINCE`). A package without it reads as before: one with a watermark a purchase
   lifts has a free version, and any other is free. A validator from SDK 0.10.0 refuses the field, so a package that
   carries it needs a host and a store on 0.11.0.
+- SavePoint's WebGL 2 renderers (since SDK 0.14.0): `webgl2-builtin`, on the new engine `webgl2@1`. As with
+  `canvas2d-builtin` the element names its renderer and the package holds no code, no data file and no `renders`, and only a
+  bundled first-party package may use it. It is `baked` on `track-components`, so a sequential state and waveform audio are
+  allowed there. It needs `"graphics": "webgl2"`, and the layers below may show through its picture.
+- A package that comes with the Broadcast Pass (since SDK 0.14.0): `"sold": "broadcast-pass"`, for first-party packages
+  only. A host uses its elements only while the install has a pass, a trial included. It carries no watermark.
+- An element may have 96 settings instead of 64, its actions counted (since SDK 0.14.0). A `randomize` or `reset` action may
+  list as many, and a factory preset may set as many.
+
+  An earlier validator refuses each of these three, so a package that uses one needs a host on 0.14.0.
 - Presets staged on a track layout (since SDK 0.12.0): `presetTiming`, a host field of a layer's record, with
   `cleanPresetTiming`, `cleanStagedPresets`, `defaultPresetTiming`, `presetTurns`, `stagedParameter`,
   `PRESET_TIMING` and `STAGED_MAX_PRESETS`. See "Presets staged on a track layout, and when they change". No package changes for it, and no
@@ -294,7 +305,7 @@ Beyond the schemas, which refuse every field they do not define:
   needs a host and a store on 0.13.0.
 - `FORMATS` entries gain `presets` (whether an element lists the format in `renders`), `bundledOnly`, and
   `trackComponents` as `'chunked'`, `'baked'` or `false`; `extension` is null for a format with no data file.
-  `ENGINES` gains `canvas2d: 1`. `TRACK_LAYOUTS_SINCE` is `0.7.0`.
+  `ENGINES` gains `canvas2d: 1`, and since SDK 0.14.0 `webgl2: 1`. `TRACK_LAYOUTS_SINCE` is `0.7.0`.
 - A package written for 0.2 to 0.6 still loads unchanged. A new conformance fixture, `bundled-track-element`, holds two
   `canvas2d-builtin` elements: a title card with a font picker and a hyphenated enum, and a picture that uses the
   media additions.

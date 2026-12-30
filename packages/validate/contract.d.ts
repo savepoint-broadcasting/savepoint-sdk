@@ -18,7 +18,7 @@ export declare const WATERMARK_TITLE_SINCE: string;
 export declare const TRACK_LAYOUTS_SINCE: string;
 export declare const TRACK_COMPONENT_MODES: readonly string[];
 /** How a package may be sold (rights.entitlement.sold), and the contract that added the field. */
-export declare const SOLD: readonly ['free', 'free-version', 'premium-only'];
+export declare const SOLD: readonly ['free', 'free-version', 'premium-only', 'broadcast-pass'];
 export declare const SOLD_SINCE: string;
 export declare const WATERMARK_TITLE_LIMITS: Readonly<{
   maxTextLength: number;

@@ -65,8 +65,8 @@
       "pattern": "^[a-z][a-z0-9-]{0,31}@(0|[1-9][0-9]{0,3})$"
     },
     "formatId": {
-      "description": "A format from the contract's closed list: butterchurn-eel, and since contract 0.7 canvas2d-builtin.",
-      "enum": ["butterchurn-eel", "canvas2d-builtin"]
+      "description": "A format from the contract's closed list: butterchurn-eel, and since contract 0.7 canvas2d-builtin and webgl2-builtin.",
+      "enum": ["butterchurn-eel", "canvas2d-builtin", "webgl2-builtin"]
     },
     "path": {
       "description": "A relative path inside the package with forward slashes. The validator applies the path rules.",
@@ -159,8 +159,8 @@
         "keyId": { "type": "string", "maxLength": 128, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$" },
         "display": { "$ref": "#/$defs/shortText" },
         "sold": {
-          "description": "How the package is sold (contract 0.7): free; free-version, free with a watermark a purchase lifts; or premium-only, used only under a purchase. Without it the host reads the watermark: a package with one a purchase lifts has a free version, any other is free.",
-          "enum": ["free", "free-version", "premium-only"]
+          "description": "How the package is sold (contract 0.7): free; free-version, free with a watermark a purchase lifts; premium-only, used only under a purchase; or broadcast-pass, a first-party package that comes with SavePoint's Broadcast Pass. Without it the host reads the watermark: a package with one a purchase lifts has a free version, any other is free.",
+          "enum": ["free", "free-version", "premium-only", "broadcast-pass"]
         }
       }
     },
@@ -269,7 +269,7 @@
         "engine": { "$ref": "#/$defs/engineRef" },
         "main": { "$ref": "#/$defs/path" },
         "renderer": {
-          "description": "For canvas2d-builtin only (contract 0.7): the name of a renderer SavePoint ships.",
+          "description": "For canvas2d-builtin and webgl2-builtin only (contract 0.7): the name of a renderer SavePoint ships.",
           "type": "string",
           "maxLength": 48,
           "pattern": "^[a-z][a-z0-9-]{0,47}$"

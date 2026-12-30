@@ -93,7 +93,7 @@ export declare const CONTRACT_SEMVER: '0.7.0';
 /** The contract that added canvas2d-builtin and baked formats on track-components. */
 export declare const TRACK_LAYOUTS_SINCE: '0.7.0';
 /** How a package may be sold (`rights.entitlement.sold`, since SDK 0.11.0), and the contract that added the field. */
-export declare const SOLD: readonly ['free', 'free-version', 'premium-only'];
+export declare const SOLD: readonly ['free', 'free-version', 'premium-only', 'broadcast-pass'];
 export declare const SOLD_SINCE: '0.7.0';
 export declare const TRACK_COMPONENT_MODES: ReadonlyArray<TrackComponentMode>;
 /** The kinds of media file a mediaKind condition tests (contract 0.7). */

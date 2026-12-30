@@ -52,10 +52,12 @@ export const TRACK_LAYOUTS_SINCE = '0.7.0';
 /**
  * How a package is sold (`rights.entitlement.sold`, contract 0.7). `free` costs nothing. `free-version` is free with a
  * watermark that a purchase lifts. `premium-only` has no free version: a host uses its elements only under a purchase.
+ * `broadcast-pass` (since SDK 0.14.0) comes with SavePoint's Broadcast Pass and is for first-party packages only: a host uses its
+ * elements only while the install has a pass, a trial included.
  * The field is optional. A host reads a package without it from its watermark: one with a watermark a purchase lifts has
  * a free version, and any other is free.
  */
-export const SOLD = Object.freeze(['free', 'free-version', 'premium-only']);
+export const SOLD = Object.freeze(['free', 'free-version', 'premium-only', 'broadcast-pass']);
 
 /** The contract that added `rights.entitlement.sold`. A package's `sdk` range must reach it for the package to say it. */
 export const SOLD_SINCE = '0.7.0';
@@ -145,6 +147,9 @@ export const TRACK_COMPONENT_MODES = Object.freeze(['chunked', 'baked']);
  * `canvas2d-builtin` (contract 0.7) is one of SavePoint's own renderers, drawn on the 2D canvas the host shares between
  * its pre-render workers and the browser. The package carries no code: `runtime.renderer` names a renderer the host
  * already ships, so only a package shipped inside SavePoint may use the format.
+ *
+ * `webgl2-builtin` (contract 0.7, since SDK 0.14.0) is the same for SavePoint's renderers that draw on a WebGL 2 canvas of
+ * their own. Their frames follow one another, so it is baked on `track-components`, and the layers below may show through it.
  */
 export const FORMATS = Object.freeze({
   'butterchurn-eel': Object.freeze({
@@ -167,10 +172,20 @@ export const FORMATS = Object.freeze({
     trackComponents: 'chunked',
     bundledOnly: true,
   }),
+  'webgl2-builtin': Object.freeze({
+    tier: 1,
+    engine: 'webgl2@1',
+    kinds: Object.freeze(['visualizer', 'animation', 'overlay']),
+    graphics: 'webgl2',
+    extension: null,
+    presets: false,
+    trackComponents: 'baked',
+    bundledOnly: true,
+  }),
 });
 
 /** Engine names this contract knows, with the one major each supports. */
-export const ENGINES = Object.freeze({ butterchurn: 3, canvas2d: 1 });
+export const ENGINES = Object.freeze({ butterchurn: 3, canvas2d: 1, webgl2: 1 });
 
 /**
  * The host sources an asset parameter may draw from. `presets` is the preset library. Since contract 0.7, `media` is the

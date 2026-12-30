@@ -5,7 +5,7 @@
 
 export type Locale = 'en' | 'es' | 'de' | 'pt' | 'fr' | 'hi' | 'he' | 'ja' | 'ko' | 'ar' | 'zh' | 'zh-Hant';
 export type PlatformKey = 'win32-x64' | 'linux-x64' | 'linux-arm64' | 'darwin-x64' | 'darwin-arm64';
-export type FormatId = 'butterchurn-eel' | 'canvas2d-builtin';
+export type FormatId = 'butterchurn-eel' | 'canvas2d-builtin' | 'webgl2-builtin';
 export type ElementKind =
   | 'visualizer' | 'particles' | 'filter' | 'animation' | 'theme' | 'sound' | 'track' | 'preset-pack' | 'media' | 'overlay'
   | 'transition' | 'control';
@@ -60,7 +60,7 @@ export type Entitlement = (
 ) & { sold?: Sold };
 
 /** How a package is sold (contract 0.7). Absent: read from the watermark, as contract.js SOLD says. */
-export type Sold = 'free' | 'free-version' | 'premium-only';
+export type Sold = 'free' | 'free-version' | 'premium-only' | 'broadcast-pass';
 
 export interface VendorFulfilment {
   kind: 'licence-code';
@@ -96,7 +96,7 @@ export interface Runtime {
   format: FormatId;
   engine?: string;
   main?: string;
-  /** For canvas2d-builtin only (contract 0.7): the name of a renderer SavePoint ships. */
+  /** For canvas2d-builtin and webgl2-builtin only (contract 0.7): the name of a renderer SavePoint ships. */
   renderer?: string;
 }
 

@@ -5,7 +5,7 @@
  * rule for texts a host shows.
  */
 
-import { SOLD_SINCE } from './contract.js';
+import { FIRST_PARTY_NAMESPACE, SOLD_SINCE } from './contract.js';
 import { sdkReaches } from './rules-identity.js';
 import { failure, joinPath, subPath } from './failures.js';
 import { caseKey } from './paths.js';
@@ -57,8 +57,8 @@ function checkEntitlement(entitlement) {
 
 /**
  * rights.entitlement.sold (contract 0.7) must agree with the watermarks: a free version is a watermark the store lifts,
- * and a package that is free, or premium only, draws none, since a purchase would have nothing to lift or no free
- * version to mark.
+ * and a package that is free, premium only, or comes with the Broadcast Pass draws none, since a purchase would have nothing
+ * to lift or no free version to mark. Only SavePoint can give a package with its own pass.
  */
 function checkSold(manifest) {
   const sold = manifest.rights.entitlement.sold;
@@ -66,6 +66,9 @@ function checkSold(manifest) {
   const path = 'rights.entitlement.sold';
   if (!sdkReaches(manifest.sdk, SOLD_SINCE)) {
     return [failure('field-not-allowed', path, `${path} needs a package that declares contract 0.7 or later. Raise sdk, or remove the field.`)];
+  }
+  if (sold === 'broadcast-pass' && manifest.publisher !== FIRST_PARTY_NAMESPACE) {
+    return [failure('first-party-only', path, `${path} "broadcast-pass" is for SavePoint's own packages, since it comes with SavePoint's Broadcast Pass.`)];
   }
   const applies = manifest.elements.flatMap((element, i) => (element.watermark?.applies === true ? [{ i, removedBy: element.watermark.removedBy }] : []));
   if (sold === 'free-version') {

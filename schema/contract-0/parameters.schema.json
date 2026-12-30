@@ -20,7 +20,7 @@
     },
     "parameters": {
       "type": "array",
-      "maxItems": 64,
+      "maxItems": 96,
       "items": { "$ref": "#/$defs/parameter" }
     },
     "migrations": {
@@ -157,7 +157,7 @@
           "type": "array",
           "uniqueItems": true,
           "minItems": 1,
-          "maxItems": 64,
+          "maxItems": 96,
           "items": { "$ref": "#/$defs/id" }
         },
         "group": { "$ref": "#/$defs/id" }
@@ -241,7 +241,7 @@
         "values": {
           "type": "object",
           "minProperties": 1,
-          "maxProperties": 64,
+          "maxProperties": 96,
           "propertyNames": { "$ref": "#/$defs/id" },
           "additionalProperties": { "$ref": "#/$defs/anyValue" }
         }

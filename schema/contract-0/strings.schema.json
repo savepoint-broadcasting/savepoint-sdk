@@ -57,7 +57,7 @@
         "params": {
           "description": "Keyed by parameter id. An action takes its label from actions.<id> instead.",
           "type": "object",
-          "maxProperties": 64,
+          "maxProperties": 96,
           "propertyNames": { "$ref": "#/$defs/id" },
           "additionalProperties": { "$ref": "#/$defs/paramStrings" }
         },
