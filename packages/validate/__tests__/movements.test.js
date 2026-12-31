@@ -28,6 +28,13 @@ test('each way of moving is kept as it was written, in the order of the declarat
   assert.deepEqual(clean({ density: { from: 0, to: 9, curve: { shape: 'rise', extra: 1 } } }).movements, { density: { from: 0, to: 9, curve: { shape: 'rise' } } }, 'the host reads its own curve');
 });
 
+test('one that follows the music may take its time (SDK 0.15.0)', () => {
+  const kept = (within) => clean({ density: { from: 1, to: 2, follows: 'bass', within } }).movements.density;
+  assert.deepEqual(kept(4), { from: 1, to: 2, follows: 'bass', within: 4 });
+  assert.deepEqual([kept(0.01).within, kept(900).within], [MOVEMENTS.within.min, MOVEMENTS.within.max]);
+  for (const none of [undefined, null, 0, -3, '4', Number.NaN]) assert.deepEqual(kept(none), { from: 1, to: 2, follows: 'bass' }, 'at once, as it was before');
+});
+
 test('what fits nothing is left out, and a value outside the range is moved into it', () => {
   const { movements, findings } = clean({
     density: { from: -20, to: 400, wander: 0.1 }, direction: { from: 1, to: 2, curve: { shape: 'other' } }, length: { from: 1, to: 2, wander: 5 }, count: { from: 1, to: 2, wander: 5 }, gone: {},

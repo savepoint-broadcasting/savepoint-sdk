@@ -7,12 +7,14 @@
  * how, is the host's, not the element's: `movements`, a host field of the layer's record beside `config`, as `presetTiming` and
  * `presetPairs` are, by the id of the setting. The engine gets the moving values, and `config` keeps the steady ones.
  *
- *   movements: { [id]: { from, to, wander } | { from, to, follows } | { from, to, curve } }
+ *   movements: { [id]: { from, to, wander } | { from, to, follows, within? } | { from, to, curve } }
  *
  * - `from` and `to`: the two values, in the setting's own units and range. `from` may be the higher one.
  * - `wander`: it drifts between them, and changes its mind about every so many seconds.
  * - `follows`: it goes from the first to the second as the `bass`, the `mids` or the `treble` of what the element hears grows.
  *   An element that declares no audio input hears nothing, so a host offers this only to one that does (`inputs.audio`).
+ *   With `within` (since SDK 0.15.0) a loud moment sends it on its way instead: so many seconds to the second value and as many
+ *   back, and the next loud moment sends it again. Without it the setting stands wherever the music is.
  * - `curve`: a shape or a drawn line, going round. The forms of a curve are the host's own, as those of a pair's mix are: the
  *   host hands in the function that reads one.
  *
@@ -35,7 +37,10 @@ export const canMove = (parameter) => parameter.type === 'float' && parameter.fl
 
 /** How one setting moves, or null when that cannot be read. */
 function wayOf(saved, readCurve) {
-  if (MOVEMENTS.follows.includes(saved.follows)) return { follows: saved.follows };
+  if (MOVEMENTS.follows.includes(saved.follows)) {
+    const slowly = isNumber(saved.within) && saved.within > 0;
+    return { follows: saved.follows, ...(slowly ? { within: between(saved.within, MOVEMENTS.within.min, MOVEMENTS.within.max) } : {}) };
+  }
   if (isNumber(saved.wander)) return { wander: between(saved.wander, MOVEMENTS.seconds.min, MOVEMENTS.seconds.max) };
   const curve = isPlainObject(saved.curve) ? readCurve(saved.curve) : null;
   return curve ? { curve } : null;

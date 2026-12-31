@@ -189,11 +189,13 @@ export const FORMATS = Object.freeze({
 
 /**
  * Settings that move by themselves (movements.js, since SDK 0.14.0): the parts of the music one may follow, the seconds a
- * wandering one may stay with one mind, and the most the movements of one layer may take as JSON.
+ * wandering one may stay with one mind, the seconds one that follows the music may take on its way (since 0.15.0), and the most
+ * the movements of one layer may take as JSON.
  */
 export const MOVEMENTS = Object.freeze({
   follows: Object.freeze(['bass', 'mids', 'treble']),
   seconds: Object.freeze({ min: 2, max: 600 }),
+  within: Object.freeze({ min: 0.1, max: 60 }),
   maxBytes: 16 * 1024,
 });
 

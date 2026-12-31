@@ -9,11 +9,11 @@ import type { SettingsDeclaration } from './types.js';
 interface Ends { from: number; to: number }
 /**
  * How one setting moves between two values: it wanders, changing its mind about every so many seconds; it follows a part of the
- * music; or it goes round one of the host's curves.
+ * music, at once or taking `within` seconds each way (since SDK 0.15.0); or it goes round one of the host's curves.
  */
 export type SettingMovement<Curve = object> =
   | (Ends & { wander: number; follows?: undefined; curve?: undefined })
-  | (Ends & { follows: 'bass' | 'mids' | 'treble'; wander?: undefined; curve?: undefined })
+  | (Ends & { follows: 'bass' | 'mids' | 'treble'; within?: number; wander?: undefined; curve?: undefined })
   | (Ends & { curve: Curve; wander?: undefined; follows?: undefined });
 
 /** The settings of a layer that move, by id: a host field of the layer's record, beside `config`. */

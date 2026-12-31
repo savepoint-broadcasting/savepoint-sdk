@@ -41,6 +41,7 @@ export declare const ENGINES: Readonly<Record<string, number>>;
 export declare const MOVEMENTS: Readonly<{
   follows: readonly ['bass', 'mids', 'treble'];
   seconds: Readonly<{ min: number; max: number }>;
+  within: Readonly<{ min: number; max: number }>;
   maxBytes: number;
 }>;
 export declare const HOST_SOURCES: readonly string[];

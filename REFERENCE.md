@@ -207,6 +207,7 @@ const { movements } = cleanMovements(settings, layer.movements, { readCurve }); 
 |---|---|
 | `{ from, to, wander: 6 }` | Drifts between the two values, and changes its mind about every 6 seconds |
 | `{ from, to, follows: "bass" }` | Goes from the first to the second as the bass grows; or the `mids`, or the `treble` |
+| `{ from, to, follows: "bass", within: 4 }` | Since SDK 0.15.0. A loud moment sends it to the second value in 4 seconds and back in 4 more; the next one sends it again |
 | `{ from, to, curve }` | Goes round a shape or a drawn line. The forms of a curve are the host's own, and `readCurve` reads one |
 
 - The engine gets the moving values; `config` keeps the steady ones, for when the setting stops.
@@ -338,7 +339,7 @@ Beyond the schemas, which refuse every field they do not define:
   list as many, and a factory preset may set as many.
 - A group may have a `switch` and a `lead` (since SDK 0.14.0): see "A group with a switch".
 - What `automatable` means, and the host field `movements` with `canMove` and `cleanMovements` (since SDK 0.14.0): see
-  "Settings that move by themselves". `FORMATS` gains `movesSettings`. In a package for contract 0.7 the flag is refused on
+  "Settings that move by themselves". `within`, the seconds one that follows the music takes, is there since SDK 0.15.0. `FORMATS` gains `movesSettings`. In a package for contract 0.7 the flag is refused on
   anything but a `float`.
 
   An earlier validator refuses the first four of these, so a package that uses one needs a host on 0.14.0.
